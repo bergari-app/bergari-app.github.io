@@ -184,7 +184,7 @@ const T = {
     instIOS: ['Tap the Share button in the browser bar (a square with an arrow).', 'Scroll down and tap “Add to Home Screen”.', 'Tap “Add”. From now on open BERGARI from the phone screen.'],
     instAnd: ['Open the browser menu ⋮ (top right).', 'Tap “Add to Home screen” or “Install app”.', 'Confirm. From now on open BERGARI from the phone screen.'],
     lockSub: 'Viewer for installers', namePh: 'Your name', ask: 'Request access', again: 'Check again',
-    askNote: 'Your name, the type of this phone and where it is now are sent to BERGARI. Please allow location when the phone asks. BERGARI then switches this phone on.', locAsk: 'Allow location if the phone asks…',
+    askNote: 'Your name, the type of this phone and where it is are sent to BERGARI — now, and each time the app is opened. Please allow location when the phone asks. BERGARI then switches this phone on.', locAsk: 'Allow location if the phone asks…',
     waitNote: 'You can keep this page open or come back later. It opens by itself once this phone is allowed.',
     st_checking: 'Checking…', st_wait: n => `Request sent${n ? ' — ' + n : ''}. Waiting for BERGARI to allow this phone…`, st_blocked: 'Access is switched off for this phone. Ask BERGARI.',
     st_offline: 'No connection to BERGARI. Check the internet and try again.', st_expired: d => `This phone has not checked in for ${d} days. Connect to the internet once to continue.`,
@@ -199,7 +199,7 @@ const T = {
     instIOS: ['Нажмите кнопку «Поделиться» в панели браузера (квадрат со стрелкой).', 'Прокрутите вниз и выберите «На экран „Домой“».', 'Нажмите «Добавить». Дальше открывайте BERGARI с экрана телефона.'],
     instAnd: ['Откройте меню браузера ⋮ (справа вверху).', 'Выберите «Добавить на главный экран» или «Установить приложение».', 'Подтвердите. Дальше открывайте BERGARI с экрана телефона.'],
     lockSub: 'Просмотр для монтажников', namePh: 'Ваше имя', ask: 'Запросить доступ', again: 'Проверить ещё раз',
-    askNote: 'В BERGARI отправляются ваше имя, тип телефона и место, где он сейчас находится. Разрешите доступ к геопозиции, когда телефон спросит. После этого BERGARI включает доступ для этого телефона.', locAsk: 'Разрешите геопозицию, если телефон спросит…',
+    askNote: 'В BERGARI отправляются ваше имя, тип телефона и место, где он находится — сейчас и при каждом открытии приложения. Разрешите доступ к геопозиции, когда телефон спросит. После этого BERGARI включает доступ для этого телефона.', locAsk: 'Разрешите геопозицию, если телефон спросит…',
     waitNote: 'Страницу можно оставить открытой или зайти позже. Она откроется сама, как только телефону разрешат доступ.',
     st_checking: 'Проверка…', st_wait: n => `Запрос отправлен${n ? ' — ' + n : ''}. Ждём, пока BERGARI разрешит доступ этому телефону…`, st_blocked: 'Доступ для этого телефона выключен. Обратитесь в BERGARI.',
     st_offline: 'Нет связи с BERGARI. Проверьте интернет и попробуйте ещё раз.', st_expired: d => `Этот телефон не выходил на связь ${d} дн. Подключитесь к интернету один раз, чтобы продолжить.`,
@@ -255,7 +255,7 @@ applyLang();
 // server holds. A phone asks for access once (a name is typed); the owner allows or blocks it in his admin page. An allowed phone is
 // given the key and keeps it in a form the browser will not hand out again. It may then work without internet for LOCK.days days;
 // whenever it has internet it asks again, and a phone that was blocked loses the key and the kept files.
-const LOCK = {"iv":"/tQE4tTrDvFBSiqD","ct":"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","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
+const LOCK = {"iv":"BXE07Wgu7qTRGVGS","ct":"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","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64e = u => btoa(String.fromCharCode(...u));
 let K = null, dev = null, pollT = null, lockState = null, lockExtra = null, lastCheck = 0;
 const okInfo = () => { try { return JSON.parse(store.get('bergari.viewer.ok') || 'null'); } catch (e) { return null; } };
@@ -332,7 +332,7 @@ window.__lockRedraw = () => { if (lockState && !$('#lock').hidden) lockView(lock
 const stopPoll = () => { clearInterval(pollT); pollT = null; };
 const startPoll = () => { stopPoll(); pollT = setInterval(async () => { if (document.hidden || lockState !== 'wait') return; const st = await check(); if (st !== 'pending' && st !== 'offline') settle(st); }, 5000); };
 async function settle(st, had) {
-  if (st === 'allowed' && K) { stopPoll(); enter(); return; }
+  if (st === 'allowed' && K) { stopPoll(); enter(); reportPlace(); return; }
   if (st === 'pending') { lockView('wait', dev && dev.name); startPoll(); return; }
   stopPoll();
   if (st === 'blocked') { await wipe(false); lockView('blocked'); return; }
@@ -346,10 +346,24 @@ async function devInfo() {
   return o;
 }
 // where the phone is when it asks for access (the phone asks its owner; "no" is passed on as "not given"). About 100 m is kept.
-const whereNow = () => new Promise(res => { let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+const whereNow = (ms = 15000) => new Promise(res => { let done = false; const fin = v => { if (!done) { done = true; if (v) store.set('bergari.viewer.loc', '1'); res(v); } };
   try { if (!navigator.geolocation) return fin(null);
-    navigator.geolocation.getCurrentPosition(p => fin({ lat: Math.round(p.coords.latitude * 1000) / 1000, lon: Math.round(p.coords.longitude * 1000) / 1000, acc: Math.round(p.coords.accuracy || 0) }), () => fin(null), { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
-  } catch (e) { fin(null); } setTimeout(() => fin(null), 20000); });
+    navigator.geolocation.getCurrentPosition(p => fin({ lat: Math.round(p.coords.latitude * 1000) / 1000, lon: Math.round(p.coords.longitude * 1000) / 1000, acc: Math.round(p.coords.accuracy || 0) }), () => fin(null), { enableHighAccuracy: false, timeout: ms, maximumAge: 300000 });
+  } catch (e) { fin(null); } setTimeout(() => fin(null), ms + 5000); });
+// while the app is in use the phone also tells where it is — at most every 10 minutes, and only when its owner allowed location.
+// A phone that was never asked (allowed before this existed) is asked once; "no" is respected and not asked again.
+let lastPlace = 0;
+async function reportPlace() {
+  if (!K || !dev || Date.now() - lastPlace < 10 * 60e3) return; lastPlace = Date.now();
+  try {
+    let state = ''; try { if (navigator.permissions && navigator.permissions.query) state = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) {}
+    const asked = store.get('bergari.viewer.locAsked') === '1' || store.get('bergari.viewer.loc') === '1';
+    if (state === 'denied' || (state !== 'granted' && asked && store.get('bergari.viewer.loc') !== '1')) return;
+    store.set('bergari.viewer.locAsked', '1');
+    const loc = await whereNow(10000); if (!loc || !dev) return;
+    const ts = Date.now(); await api('/api/where', { v: 2, id: dev.id, ts, loc, sig: await sign(`bergari-where|${dev.id}|${ts}|${loc.lat}|${loc.lon}|${loc.acc}`) });
+  } catch (e) {}
+}
 $('#lockForm').addEventListener('submit', async e => {
   e.preventDefault(); if (lockState !== 'ask') return;
   const name = $('#nm').value.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -367,7 +381,7 @@ $('#lockForm').addEventListener('submit', async e => {
 });
 $('#again').onclick = async () => { const was = lockState; lockView('checking'); const st = await check(); settle(st, was === 'expired'); };
 // while the app is in use it asks again now and then (and when the internet comes back): a phone that was blocked stops here
-async function recheck() { if (!K || !dev || Date.now() - lastCheck < 60e3) return; const st = await check(); if (st === 'blocked' || st === 'unknown') { await wipe(st === 'unknown'); location.reload(); } }
+async function recheck() { if (!K || !dev) return; if (Date.now() - lastCheck < 60e3) { reportPlace(); return; } const st = await check(); if (st === 'blocked' || st === 'unknown') { await wipe(st === 'unknown'); location.reload(); return; } if (st === 'allowed') reportPlace(); }
 window.addEventListener('online', recheck); document.addEventListener('visibilitychange', () => { if (!document.hidden) recheck(); }); setInterval(recheck, 10 * 60e3);
 (async function boot() {
   if (!window.crypto || !crypto.subtle || !window.indexedDB) { lockView('nocrypto'); return; }
@@ -678,7 +692,9 @@ function makePart(o, type, g) {
       geo = triGeo(val(o, N.tri)); if (!geo) return null; geo.computeBoundingBox(); const sz = geo.boundingBox.getSize(new THREE.Vector3()); dims = [sz.x, sz.y, sz.z].sort((a, b) => b - a); kind = 'mesh';
     } else if (type === K.T.rev) {
       const big = polys.slice().sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))[0], pts = big.map(p => new THREE.Vector2(Math.abs(p[0]), p[1]));
-      pts.push(pts[0].clone()); geo = new THREE.LatheGeometry(pts, 20); kind = 'turned'; dims = [2 * Math.max(...pts.map(p => p.x)), bb[3] - bb[1]];
+      // a turned part: its outline is the half cross-section, x = distance from the axis, y = position ALONG the axis — and that axis
+      // is the part's own Z (checked on the same AXILO leg in four hand-made projects: the leg stands only this way)
+      pts.push(pts[0].clone()); geo = new THREE.LatheGeometry(pts, 24); geo.rotateX(Math.PI / 2); kind = 'turned'; dims = [2 * Math.max(...pts.map(p => p.x)), bb[3] - bb[1]];
     } else if (type === K.T.sweep) {
       const path = parseContour(val(o, N.traj)); if (!path || !path.length) return null;
       const pts = path[0].map(p => new THREE.Vector3(p[0], p[1], 0)), cp = new THREE.CurvePath(); for (let i = 0; i + 1 < pts.length; i++) cp.add(new THREE.LineCurve3(pts[i], pts[i + 1]));

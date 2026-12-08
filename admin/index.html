@@ -112,7 +112,7 @@ const T = {
     hWait: 'Waiting for you', hOk: 'Working', hNo: 'Blocked', allow: 'Allow', block: 'Block', del: 'Delete', sure: 'Tap again', none: 'Nobody.', noneWait: 'No new requests.',
     homeApp: 'installed on the phone screen', never: 'not yet', fPhone: 'Phone', fSys: 'System', fReg: 'Registered', fWhere: 'Where', fLast: 'Last used', fNote: 'Your note', notePh: 'for example: Igor, van 2',
     byPhone: a => `the phone's own location${a ? ', within ' + a + ' m' : ''}`, byNet: 'only a guess from the internet connection — the phone did not give its location', map: 'map', net: 'internet', code: 'model code', what: 'what phone is it?',
-    iphone: 'Apple does not tell which iPhone', today: 'today', yesterday: 'yesterday', inBrowser: 'in the browser',
+    iphone: 'Apple does not tell which iPhone', lastLoc: w => `the phone's own location, ${w}`, byNetShort: 'a guess, the phone gave no location', today: 'today', yesterday: 'yesterday', inBrowser: 'in the browser',
     whyCopy: 'Blocked by itself: this phone\'s access was used from a second copy. Allow only if you know why (for example the phone was restored from a backup).', whyDev: n => `Blocked by itself: the access turned up on another device (${n}). Allow only if you know why.`,
     weak: 'The admin password is still the first one. Change it to a longer one below (“Change the admin password”).', updated: s => `updated ${s}`, offline: 'no connection — showing the last list',
     notifyOn: 'Notifications on', notifyAsk: 'Turn on notifications', notifyNo: 'Notifications are blocked in the browser', install: 'Install on this device', newReq: n => `New access request: ${n}`, newReqs: n => `${n} new access requests`,
@@ -122,7 +122,7 @@ const T = {
     hWait: 'Ждут вашего решения', hOk: 'Работают', hNo: 'Заблокированы', allow: 'Разрешить', block: 'Блок', del: 'Удалить', sure: 'Ещё раз', none: 'Никого.', noneWait: 'Новых запросов нет.',
     homeApp: 'установлено на экран телефона', never: 'ещё нет', fPhone: 'Телефон', fSys: 'Система', fReg: 'Регистрация', fWhere: 'Где', fLast: 'Последний вход', fNote: 'Ваша заметка', notePh: 'например: Игорь, бус 2',
     byPhone: a => `геопозиция самого телефона${a ? ', точность ' + a + ' м' : ''}`, byNet: 'только догадка по интернет-подключению — телефон не дал геопозицию', map: 'карта', net: 'интернет', code: 'код модели', what: 'что это за телефон?',
-    iphone: 'Apple не сообщает модель iPhone', today: 'сегодня', yesterday: 'вчера', inBrowser: 'в браузере',
+    iphone: 'Apple не сообщает модель iPhone', lastLoc: w => `геопозиция самого телефона, ${w}`, byNetShort: 'догадка, телефон не дал геопозицию', today: 'сегодня', yesterday: 'вчера', inBrowser: 'в браузере',
     whyCopy: 'Заблокирован автоматически: доступ этого телефона использовали со второй копии. Разрешайте, только если знаете причину (например, телефон восстановили из резервной копии).', whyDev: n => `Заблокирован автоматически: доступ появился на другом устройстве (${n}). Разрешайте, только если знаете причину.`,
     weak: 'Пароль админа всё ещё первый. Смените его на более длинный ниже («Сменить пароль админа»).', updated: s => `обновлено ${s}`, offline: 'нет связи — показан последний список',
     notifyOn: 'Уведомления включены', notifyAsk: 'Включить уведомления', notifyNo: 'Уведомления запрещены в браузере', install: 'Установить на это устройство', newReq: n => `Новый запрос доступа: ${n}`, newReqs: n => `Новых запросов доступа: ${n}`,
@@ -175,6 +175,12 @@ function whereOf(d) {
     return `<b>${esc(d.place || d.lat + ', ' + d.lon)}</b> · ${map}<br><small>${esc(t('byPhone', d.acc ? Math.max(100, d.acc) : 0))}${net ? ' · ' + esc(t('net')) + ': ' + esc(net) : ''}</small>`; }
   return `${esc(net || '—')}<br><small>${esc(t('byNet'))}</small>`;
 }
+// where the phone was the last time its app was open: its own location if it gives one, else the internet guess
+function lastOf(d, seenAt) {
+  if (d.last_lat != null && d.last_lon != null) { const map = `<a href="https://www.google.com/maps?q=${encodeURIComponent(d.last_lat + ',' + d.last_lon)}" target="_blank" rel="noopener noreferrer">${esc(t('map'))}</a>`;
+    return `<br><b>${esc(d.last_place || d.last_lat + ', ' + d.last_lon)}</b> · ${map} <small>· ${esc(t('lastLoc', when(d.last_at)))}</small>`; }
+  return seenAt ? `<br><small>${esc(t('net'))}: ${esc(seenAt)} — ${esc(t('byNetShort'))}</small>` : '';
+}
 function card(d, fresh) {
   const id = esc(d.id), acts = d.status === 'pending' ? `<button class="yes" data-a="allowed" data-id="${id}">${esc(t('allow'))}</button><button class="no" data-a="blocked" data-id="${id}">${esc(t('block'))}</button>`
     : d.status === 'allowed' ? `<button class="no" data-a="blocked" data-id="${id}">${esc(t('block'))}</button>`
@@ -185,14 +191,14 @@ function card(d, fresh) {
     <dt>${esc(t('fSys'))}</dt><dd>${systemOf(d)}</dd>
     <dt>${esc(t('fReg'))}</dt><dd>${esc(when(d.created))}</dd>
     <dt>${esc(t('fWhere'))}</dt><dd>${whereOf(d)}</dd>
-    ${d.status === 'pending' ? '' : `<dt>${esc(t('fLast'))}</dt><dd>${esc(when(d.seen))} <small>(${esc(ago(d.seen))})${seenAt ? ' · ' + esc(t('net')) + ': ' + esc(seenAt) : ''}</small></dd>`}
+    ${d.status === 'pending' ? '' : `<dt>${esc(t('fLast'))}</dt><dd>${esc(when(d.seen))} <small>(${esc(ago(d.seen))})</small>${lastOf(d, seenAt)}</dd>`}
     <dt>${esc(t('fNote'))}</dt><dd><input class="note" data-note="${id}" maxlength="80" value="${esc(d.note || '')}" placeholder="${esc(t('notePh'))}"></dd></dl>${why ? `<p class="why">${esc(why)}</p>` : ''}</div>`;
 }
 const asked = new Set();
 async function fillIn() {              // the town for a place, the shop name for a model code: looked up by the server, once per phone
   if (!data) return; let got = false;
-  for (const d of data.devices) { const need = (d.lat != null && !d.place) || (d.info && d.info.model && !d.model_name); if (!need || asked.has(d.id)) continue; asked.add(d.id);
-    try { const r = await call('/admin/enrich', { id: d.id }); if (r.s === 200 && (r.j.place || r.j.model_name)) { d.place = r.j.place || d.place; d.model_name = r.j.model_name || d.model_name; got = true; } } catch (e) {} }
+  for (const d of data.devices) { const need = (d.lat != null && !d.place) || (d.last_lat != null && !d.last_place) || (d.info && d.info.model && !d.model_name); if (!need || asked.has(d.id)) continue; asked.add(d.id);
+    try { const r = await call('/admin/enrich', { id: d.id }); if (r.s === 200 && (r.j.place || r.j.last_place || r.j.model_name)) { d.place = r.j.place || d.place; d.last_place = r.j.last_place || d.last_place; d.model_name = r.j.model_name || d.model_name; got = true; } } catch (e) {} }
   if (got) render();
 }
 function render() {
