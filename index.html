@@ -68,6 +68,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #empty p{margin:0;max-width:30ch}
 #empty .primary{padding:0 26px}
 #empty .ghost{color:#3a332b;text-decoration:underline;padding:8px}
+#recent{width:100%;max-width:440px;max-height:48vh;overflow:auto;-webkit-overflow-scrolling:touch;text-align:left;background:var(--ink2);color:var(--txt);border-radius:14px;padding:10px 14px 4px}
+#recent h3,#filesSheet h3{margin:2px 0 4px;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.frow .rm{width:44px;height:44px;flex:none;font-size:20px;color:var(--mut)}
+.fnote{font-size:12.5px;color:var(--mut);margin:8px 0 6px}
 #busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(223,227,230,.82);color:#2c2620;font-weight:600}
 #toast{position:absolute;left:12px;right:12px;top:12px;padding:10px 14px;border-radius:10px;background:rgba(31,27,23,.94);color:#fff;font-size:14px}
 #op{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--ink2);border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
@@ -85,7 +89,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <div id="empty">
       <p data-t="emptyHint"></p>
       <button class="primary" id="openBig" data-t="openFile"></button>
-      <button class="ghost" id="openLast" hidden></button>
+      <div id="recent" hidden></div>
     </div>
     <div id="busy" hidden data-t="reading"></div>
     <div id="toast" hidden role="status"></div>
@@ -141,6 +145,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <dl class="kv" id="iKv"></dl>
   <div class="acts"><button id="iHide" data-t="hide"></button><button id="iOnly" data-t="only"></button><button class="g" id="iAll" data-t="showAll"></button></div>
 </div>
+<div class="sheet" id="filesSheet" hidden>
+  <div class="grab"></div><button class="x" id="filesX" aria-label="Close">×</button>
+  <h2 data-t="files"></h2>
+  <div class="list" id="fileList"></div>
+  <div class="acts"><button class="g" id="fOpen" data-t="openOther"></button></div>
+</div>
 <div class="sheet" id="partsSheet" hidden>
   <div class="grab"></div><button class="x" id="partsX" aria-label="Close">×</button>
   <h2 data-t="parts"></h2>
@@ -154,12 +164,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 // ---------------------------------------------------------------- language
 const T = {
   en: { lockSub: 'Viewer for installers', enter: 'Enter', lockNote: 'This device will be remembered.', wrong: 'Wrong password', wait: s => `Too many tries — wait ${s} s`, checking: 'Checking…', noCrypto: 'Open this page over https in a modern browser.',
-    emptyHint: 'Open the .b3d file of the wardrobe from this phone.', openFile: 'Open .b3d file', openLast: n => `Open last: ${n}`, reading: 'Reading the file…', open: 'Open', xray: 'X-ray', sizes: 'Sizes', parts: 'Parts', reset: 'Reset', back: 'Back', opacity: 'How see-through',
+    emptyHint: 'Open the .b3d file of the wardrobe from this phone.', openFile: 'Open .b3d file', files: 'Files', onDevice: 'On this device', openOther: 'Open another file', kept: 'The last 10 files stay on this device and open without internet.', gone: 'That file is no longer on this device. Open it again from the phone.', noKeep: 'Could not keep this file on the device (no free space or private mode).', rmFile: 'Remove from this device', mb: 'MB', reading: 'Reading the file…', open: 'Open', xray: 'X-ray', sizes: 'Sizes', parts: 'Parts', reset: 'Reset', back: 'Back', opacity: 'How see-through',
     hide: 'Hide', only: 'Only this', showAll: 'Show all', fold: 'Make the sheet smaller or bigger', lockDevice: 'Lock this device', tParts: n => `Boards and parts (${n})`, tFits: n => `Fittings (${n})`, cFront: 'Doors and fronts', cBack: 'Back panels', cFit: 'Fittings', cRoom: 'Room', cOther: 'Profiles and rails',
     size: 'Size', number: 'No.', material: 'Material', code: 'Code', fits: 'Fittings on it', length: 'Length', section: 'Section', fitting: 'Fitting', count: 'In this wardrobe', mm: 'mm', pcs: 'pcs',
     notB3d: 'This is not a Bazis .b3d file.', failed: 'Could not read this file.', skipped: n => `${n} unusual parts could not be drawn.`, loaded: (p, f) => `${p} parts, ${f} fittings`, W: 'W', H: 'H', D: 'D' },
   ru: { lockSub: 'Просмотр для монтажников', enter: 'Войти', lockNote: 'Это устройство будет запомнено.', wrong: 'Неверный пароль', wait: s => `Слишком много попыток — подождите ${s} с`, checking: 'Проверка…', noCrypto: 'Откройте страницу по https в современном браузере.',
-    emptyHint: 'Откройте файл шкафа .b3d с этого телефона.', openFile: 'Открыть файл .b3d', openLast: n => `Открыть последний: ${n}`, reading: 'Читаю файл…', open: 'Открыть', xray: 'Прозрачно', sizes: 'Размеры', parts: 'Детали', reset: 'Сброс', back: 'Назад', opacity: 'Прозрачность',
+    emptyHint: 'Откройте файл шкафа .b3d с этого телефона.', openFile: 'Открыть файл .b3d', files: 'Файлы', onDevice: 'На этом устройстве', openOther: 'Открыть другой файл', kept: 'Последние 10 файлов хранятся на этом устройстве и открываются без интернета.', gone: 'Этого файла больше нет на устройстве. Откройте его заново с телефона.', noKeep: 'Не удалось сохранить файл на устройстве (нет места или приватный режим).', rmFile: 'Убрать с устройства', mb: 'МБ', reading: 'Читаю файл…', open: 'Открыть', xray: 'Прозрачно', sizes: 'Размеры', parts: 'Детали', reset: 'Сброс', back: 'Назад', opacity: 'Прозрачность',
     hide: 'Скрыть', only: 'Только эту', showAll: 'Показать все', fold: 'Свернуть или развернуть карточку', lockDevice: 'Заблокировать устройство', tParts: n => `Детали (${n})`, tFits: n => `Фурнитура (${n})`, cFront: 'Двери и фасады', cBack: 'Задние стенки', cFit: 'Фурнитура', cRoom: 'Комната', cOther: 'Профили и штанги',
     size: 'Размер', number: '№', material: 'Материал', code: 'Код', fits: 'Фурнитура на детали', length: 'Длина', section: 'Сечение', fitting: 'Фурнитура', count: 'В этом шкафу', mm: 'мм', pcs: 'шт',
     notB3d: 'Это не файл Базис .b3d.', failed: 'Не удалось прочитать этот файл.', skipped: n => `${n} нестандартных деталей не удалось нарисовать.`, loaded: (p, f) => `деталей: ${p}, фурнитуры: ${f}`, W: 'Ш', H: 'В', D: 'Г' }
@@ -182,7 +192,7 @@ applyLang();
 // ---------------------------------------------------------------- the lock
 // The viewer cannot read a file without its format table K. K is stored here encrypted (AES-GCM); the key comes from the password
 // (PBKDF2-SHA256). A device that entered the right password once keeps the key, so it is not asked again. Nothing is sent anywhere.
-const LOCK = {"salt":"CBSmtbRkqtCdMsIwBJes2w==","iv":"0pEOrNcVYqKNTE+r","ct":"f+Eoi9ILlTlLllLAeETC4F+1JtKBjByXIA9nrtUvAfm/t7+E/5z19oJyCt7Bj6b5IAH4e8Qn4HBugaHjx8udoQDMIeD2ISfQAk3M0GFeuUDlhmGk+I9RJ6umk20Ly/ahaVclIMcrqgfgJigxkG+DkbyBgdRsBx4ABnY1zyv80ZKdS7dEgB2E9yR4ARvV/hHmvlAyLRI7BFYlM0ZSUo6bSJi6SyerfD1DPu1fymnu9FGgLUnKH8owxxxh/bII9aoA81KvF8sq4cj46JlIWiY7gPlVubiSp91AyiPEfoeWt3K+YyDpWaQ9MU+PnkZ7RvCiO1aIooRhQKGKuEwKz6mGXHyNnzYX+63CfBD3yHRQlXmnOoGD+D2tiOSYRUbsW2eshI1zGZ0TwXZgWqSy64D3b0O1AWwT94elySV/TH0rwpfm1KAVzeBTgPvlJ/q9CX5IleAZyXYdcCVcj6YNTJ3eueJ1txKVQyGUGE1pqn0gt/HgCVZz891e+VJnMQyHd0t8FVKGEXfhrr8SEWkjxFq5gVd3eBKA0jiMXK9ytJTKKeDs3LQpZiCbuQjNAuKYT1bBvTWirwrEYS7+eFOVE+X2RM8PEaEzW8GM1Sv9fj4p+udG8KvWJhPk0rBoDTjXfELMsqhV1GsZxkrfyMWEWc8KMrLonPj7TSZl8ApMEoWFfgYJuwoFWFJg7UezY8TojOLrZw7Vl3pd2rQi2tWyEXrKzW81/bdJcT134AZWNNwgbwbBaoQvV8hVZx9WO0nMR1knrBfBmS66LeuajmF2+8YQ1N4YwBy26ZSA4uSpCnHXlf1ArOcXdKUY0kVIKNpGNSwooB38iTaqOLOLaEV8Z7TQjMZ5oJ4SXjW2V37gsOVeo9k/+FNWF/toJ6yG7jBMQCgfwmiGkjYVXfg6rcZnFYToMbDbmJ/1ZFkG7Vfhppk6a1sZGT71vLjXIakm4U2cjPkcnuYGNYmj0vSGtJ3FOPbFRaloF1Eb1NL2ouhANUAzA7PS1vhnu21EFA44vqzg5t9kVFiDYERyaOs2xK0gNBAVu+GL4+ihNi19Bro8cdxy8AfYk9bNGvNhDWPoeMelgY+EgKYP1e5z+mRDLODPNJHWOOBTYbSywUrUcZceHoH8G4LgbKSD27RIr7skRWyw89Yf/0V3RoSUYbLWkyIJ5WbBWfq0SZZJa/SyW1q7WYXRm2I+Yv0AajOIfUJ8Ae8vIgx6asaNeT9tHOJh1Up4GK9laqWMserUW4iV8YzL2ChCaA/LUcqq4jqBN1w6i+ExoxOV8zRtqFVVflo7eKwa1l7sD0cX3pAVmWyjDv8dOWjupmfUdFgGye+q0cFBOzjpV1d4ohaErPn5cB/uQfmycDUDVmDjfXVXr5EqZfp0qdyywbv0wffErZo32hq6xqC9AK7MWfUKzXZm0tL6AOkWZQn09M0BL4NFnrwcQHSrvBH6A/Vi39n+9XZt4DOfJwQfDRFCYDe7Ip40dGLZJ4ZzfnHf1bL+k/JyGgoCkEk3IWn0isRhrZykACciRKgDkDoJW36VP+0YNGy0h74t7T9XS1b45OUoXjw7TY01++XvyUDEbvRYAHrtZ+M3BEqJhOiAIUqjot2ZMfAERxqqYBZqT4YFp53+qW+KA5VbCPDgkIXHo8TImcfyF/D7cs6SrnlgH5J0jXo8nriloe0gV+xFIkEG8UPmCp330Ymbv6N9l16OGtz6RBaRcCfbBIeNynw4Ey1AJdb6V6gHqYNWflRIm2hK7uGOUjSlVzSTp/UuxjbsLGOXRVjso+ZdlPFBVHlwA+jTsGnr9YOU/ibcGkC3T04PDYmYGCKweLvaKd3n82fLJA84wTruzvNUN0QW7r32/a0yKRT9ofmd0uON8H/+w5Zq6eKAFwZOUHBsaQpDSP1YCGa4WWEE7EdojuseAtnwOQvOchgrnO5jGyRlpVRyJXdJ9EsibCpzB/J800uvruDh1xIksGx9McRu5vql67TNlkcI8Qbq9zuY2DZOX8Vr7dEw8jtATBidesI0NvDqTZdCKkzkM5aJsym04fHF1OGOn1tkjsXjcardD4EoWA6H0Nz5NtZbWhUlawmDEqJsDzDWp5392pcd02SSWGmMHG048OOqMrqNsYEsULA9yCz+UnspltA1Ce8oZXCp6+8fkj8Shi2v+0Aml96Yy4MYFA5tEOvPjRgOdYTawDU4Lio1azcNnBoZdR9MFjxbwRo0Bs3w7Bv+v4+fU9YBQccrOdhZgembmYJFLi3gJdqK0nGpOJO9j+pBRIKGsVOFqy6IaQyOYDId8WDgnVUVnCLnNvkU4/mCGzDwfL0nxx8Gg4Y6eW25L8C1QL++Gb/7jJRc7stgKjFFZNSQ6AixPoQkGXzpbGH/53712fHkv6bFO4ZEyR/2QXkKVvn4ZPANpJIYNOTftBkQ2SUOyjamBlq5/7+RY4AP8i3uXLs23FumwaPJ8d6FOJxi5s4E/jsbh3FKTfUbZK+8bnD36UKMtnn2fj9Vsz2Rg5gHHmEPRRF77q8cG9dkv9vBWFzaTp6BfctZOUHjQGQ72WAAIDi+UxP8HdfjUy1orxeemvXWLHdrYV6b8cx51rBq+iiX83Kurs68q2HZI0/2mle7cvO+34mLPy4+kyAuyHaZwHRYTK4fm5e2dd0DTqc7pHloXMA52zt/oWQMOvIhF+h5Uepk0XSayEo=","iter":600000};
+const LOCK = {"salt":"CBSmtbRkqtCdMsIwBJes2w==","iv":"bUKqtSh06YHBuosy","ct":"EFVMY2ok3FRhqyeH2+JGiduP8MGHaiAEQTn/6bYPcJfaJ00r7MYOZKHaRdc9pPtvcwvjrmauxrG+yDqSPyI0sbYXGACpVV12e50umoVOjDLzbSjkBctvUHRhOTVino5vwPAURALAcykrkF2569oTfyeBvRGper+CWeKNKl3wEniyfUUUDs4U2it7thUWTjWbfmHgVYNZ5TNajPt109hv5KIHFaEbrqWsUc5gW6Ik1hzr7Co3kkrHsQMyTOj1hau/fSPzgRmzQ5CWiLcPbPhZUzCRh966BoYDHnXBp6GAH6KAL6BTulpUu3j/bgkVh5OQxQLRGRgZ/ebXwtlONF6p0UcJloYGNvuIEIGqJYhZPrnQGPhzQSNaYrfLfbuFVW9JeM+kZa8SCQo7sUHLtbPvL4TrtdL9cEA4Ez/md6QpGLzllgxCTgbIu1smbSTPv0E2elo3zRjq5p4+NnubusaBV2ByWr5yjM6MQcmo7tvohiea3x+tV45no8D2jFmPe1KcoYxhIfFCBy//GvRS1ZyNx3f2xp2mK3k8z9bUb+oSWRpRp4X2twnZULt+8K9IZ4ay4NCb63h+Ry6bUNPFE49RcbHK/JdrM54G+8CMfRg0koDuSF4b6ocF30/wwyiOIKu9BX2S+vgWn00MEozPnsXJ5N16brXJys8qDVHBz/KWwQqA4mOI5kxo9ElkbNmQxNDw/NTaXGLMSAL/Tw+fyqSpv9mF4MG4U6qBxnc1fMqRyUa2uvIroH8xcvd5kT9sr6nEx+aWi16LplQPU9leKeSahv+pSIdkd5rm0wQY5BGQ0CBAKbFBCK3+B0NlkYxw/AtO+GcVp5sucsZcBsmY+U3f4WzfxuaYExiIb97fk3Mi8cr8dHlV5Egnsy7yA8TQpph8tb5PxyugQK1xbdabdDJbQtc2KzO3+thAYd/r/keQnaCzuVCIbSSDXFoa/RqAtZGPzEyMr6A2OP+ONFQN5sabMC1M87bCwh+Kr5NlaMzeVVXFFeVy1U2IuwqAsEPU0+Rlpm0S6LVoKCV/6OmEgPchkUdAirAUzqlHbiKfJ8a+fz857ZQdlvm4EOs0DYj035lvJt6Zkzm0D2Sc/YOZKNs6G2ZqdbDJupIH5XjDyBXdiGsscqmO75i693RdBeeO+fhTKlCX4wC0DqWPvlWJ0dKRVHoweg2slRDEGm15xFV5SeCEWsllSBj1FgLMtf7+0stg+mJxtYA2r5lPHnP4YWxw43M16DUBlUH3bf6T/NYXnkVzTrsxF3Ko4IgI8FmlM5DgOsN34hhfTd76PZCtOWFrw/vPis4pX0kS40bg6huWOe1IkKnDZ3xQ/DrQm7VHDcUP9qwYqaMpdMSBcXx8DAMk4cSUnUgJhYeyDkytzkZbk1VK7qai89U0HeS9lxzmjM8QrVRAFzvs39Wk3YDgR0C3Dzt8tnxTM4tJb5XbwPGUR+YnMGCU/5q52aCcX47/gxswtpC3vAlT6tIp19eJiBFJfh6BhIezbIkoffxqZdNwqLJq0jFZ6R1RE3KpOEyjTBNOwfgCV0Ax6L4wb9YGKcPnG2lz3p0TwgniQc1jGevL5YP/HSkBC2Enu1KQI6Rw8MvHeRwSK52Z8Vb0MGOIGYtQHHsua+UM/hvF504xHD1AWmeSb23IUMUGXBgcwce1AC41FGS9FAl4+nWMIBI9xmU/AoSKhV9OEz+wIYoSmgsEHFKks5dU2QOq8Lp/f94IBT7tl8UTiT9NcVz3u1rDAFB6/lK4f94ULnm3yn/ORQtogeUBy+k+InjLl0TU9NvwPq2fyoTEY6B91cQNMV1GV5OnWUeQdjJx6nOAihpH+L5A7O3E5L3VadwokgWGhog/E/2i0f1giXMh9zK4SqyCNKYW1pCXX/EfJtw6Rc4EvZsA+yxdtNbGELyDfHoiPH0mep662CBfSJDk1+A+b/8YG8ts8D6lrW4g+MTSpwkzCBoKnJIWQlpIIdc2iXIxz6Irn9rEH/INJoyG6QxifguCGur7ZiOlsmHEQCQJqs0X7D61z1+wDUWUnzGIxpM1Cya8wEmUNpnMAbISgNRYqXsog7euUJ9cxo5JkvdUaxt4C0t2MX99otSeV3U9nsBrmIuBA/48hcUW86M+tHbeXT0dSf1yTBpWv1BWShOSnQc6vYkSJApAn9JSBcywpp/81p1AtIaVfEPWXb0QnM5wuUjxWvxATz2u7hJ/EUwe1PVBWiCXv+pNfV/glrMRrf6/hp0GkQpl+r12xNueWPptvKLPs5/4CyLguqzahQDQaJodKL1y39AzLYmXBvYUnVoMxMmMMW40utLwk/iIUeCRiQA4c4RBpzclozdUcglITD99VZJN//vTnOt6sD4jGQc98HNqK2+CZlASGtFETMwqO10LNshopMCnVdioVdn8DB5rFgnrg7Z07NnhMpi0vjcUNXO779AjGUMYpwbGEh+E8Il/ntLXjlZUbyAxxLa8hQO1uuKh/L/0FQyVen8r0Huhd5g0jeewY07e8/Lgbq1rfNOd5NF8ZQU3IfjEgiUY7sgY5qwd6nGkPp1shqfexATtHlsaeSSwViVl2MX6MJt1U4USbIYBaJW8MsSCPXJvE305Zflx94E1bbr+bUwwVjPubJBrUYyuZ0dRdMT6DOW9m/CBf+3lLR3OvbQ4lghG4k25DZiEp8pvNoeprUmHHDuPzik=","iter":600000};
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64e = u => btoa(String.fromCharCode(...u));
 let K = null;
 async function keyOf(pw) {
@@ -216,7 +226,7 @@ $('#lockForm').addEventListener('submit', e => { e.preventDefault(); const pw = 
   if (saved) { try { K = await openWith(b64d(saved)); enter(); return; } catch (e) { store.del('bergari.viewer.k'); } }
   $('#lock').hidden = false; setTimeout(() => { try { $('#pw').focus(); } catch (e) {} }, 50);
 })();
-function lockDevice() { store.del('bergari.viewer.k'); K = null; forgetLast(); location.reload(); }
+async function lockDevice() { store.del('bergari.viewer.k'); K = null; await forgetFiles(); location.reload(); }
 
 // ---------------------------------------------------------------- reading a .b3d (Bazis BZ85): header, zlib body, a tree of named values
 const kids = n => (n && n[1] === 0 ? n[2] : []), get = (n, k) => kids(n).find(c => c[0] === k), val = (n, k) => { const c = get(n, k); return c ? c[2] : undefined; };
@@ -653,7 +663,7 @@ function undo() { const h = history.pop(); if (!h || !model) return; model.parts
   state.offKinds = new Set(h.off); Object.assign(state.cats, h.cats); state.only = h.only; state.sel = null; $('#info').hidden = true; applyVis(); refreshUI(); syncUndo(); }
 // ---------------------------------------------------------------- sheets
 function toast(text, ms) { const el = $('#toast'); el.hidden = !text; el.textContent = text || ''; clearTimeout(toast.t); if (text && ms) toast.t = setTimeout(() => { el.hidden = true; }, ms); }
-function closeSheets() { $('#info').hidden = true; $('#partsSheet').hidden = true; }
+function closeSheets() { $('#info').hidden = true; $('#partsSheet').hidden = true; $('#filesSheet').hidden = true; }
 function openInfo() {
   if (!model || !state.sel) return; $('#partsSheet').hidden = true;
   const kv = []; let title, mini;
@@ -693,7 +703,7 @@ function groups() {
   return [...map.values()].sort((a, b) => (a.cat === 'room') - (b.cat === 'room') || a.name.localeCompare(b.name, 'ru') || b.items.length - a.items.length);
 }
 function refreshUI() {
-  if (!model) { const last = lastInfo(); $('#openLast').hidden = !last; if (last) $('#openLast').textContent = t('openLast', last.name); return; }
+  renderFiles(); if (!model) return;
   const have = c => model.parts.some(p => p.cat === c), chips = [['front', 'cFront', have('front')], ['back', 'cBack', have('back')], ['fit', 'cFit', model.fits.length > 0], ['other', 'cOther', have('other')], ['room', 'cRoom', have('room')]].filter(c => c[2]);
   $('#chips').innerHTML = chips.map(([k, l]) => `<button data-c="${k}" class="${state.cats[k] ? 'on' : ''}" aria-pressed="${!!state.cats[k]}">${esc(t(l))}</button>`).join('');
   const fg = new Map(); for (const f of model.fits) fg.set(f.kind, (fg.get(f.kind) || 0) + 1);
@@ -717,7 +727,7 @@ $('#tParts').onclick = () => { state.tab = 'parts'; refreshUI(); }; $('#tFits').
 $('#bXray').onclick = () => { state.xray = !state.xray; applyVis(); };
 $('#opRange').oninput = e => { state.opacity = +e.target.value / 100; applyVis(); };
 $('#bSize').onclick = () => { state.sizes = !state.sizes; applyVis(); };
-$('#bParts').onclick = () => { const s = $('#partsSheet'); $('#info').hidden = true; s.hidden = !s.hidden; if (!s.hidden) refreshUI(); };
+$('#bParts').onclick = () => { const s = $('#partsSheet'); $('#info').hidden = true; $('#filesSheet').hidden = true; s.hidden = !s.hidden; if (!s.hidden) refreshUI(); };
 $('#bHome').onclick = resetAll; $('#bUndo').onclick = undo;
 $('#infoX').onclick = () => { $('#info').hidden = true; state.sel = null; applyVis(); }; $('#partsX').onclick = () => { $('#partsSheet').hidden = true; };
 $('#iHide').onclick = () => { if (!state.sel) return; snap(); if (state.sel.part != null) model.parts[state.sel.part].hidden = true; else model.fits[state.sel.fit].hidden = true; state.sel = null; $('#info').hidden = true; applyVis(); };
@@ -727,18 +737,53 @@ $('#iAll').onclick = showAll; $('#pAll').onclick = showAll; $('#pLock').onclick 
 // ---------------------------------------------------------------- opening files (the file stays on this device)
 const fileEl = $('#file');
 const pickFile = () => { fileEl.value = ''; fileEl.click(); };
-$('#bOpen').onclick = pickFile; $('#openBig').onclick = pickFile;
-fileEl.addEventListener('change', async () => { const f = fileEl.files && fileEl.files[0]; if (!f) return; const u8 = new Uint8Array(await f.arrayBuffer()); await show(u8, f.name); if (model && model.name === f.name) saveLast(u8, f.name); });
+// Open: straight to the phone's file chooser when nothing is kept on the device yet, else the list of kept files with "Open another file" under it
+$('#openBig').onclick = pickFile; $('#fOpen').onclick = () => { $('#filesSheet').hidden = true; pickFile(); }; $('#filesX').onclick = () => { $('#filesSheet').hidden = true; };
+$('#bOpen').onclick = () => { if (!filesList().length) return pickFile(); const s = $('#filesSheet'), was = s.hidden; closeSheets(); s.hidden = !was; if (!s.hidden) renderFiles(); };
+const opened = async (u8, name) => { await show(u8, name); if (model && model.name === name) saveFile(u8, name); };
+fileEl.addEventListener('change', async () => { const f = fileEl.files && fileEl.files[0]; if (!f) return; opened(new Uint8Array(await f.arrayBuffer()), f.name); });
 view.addEventListener('dragover', e => e.preventDefault());
-view.addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (!f || !K) return; const u8 = new Uint8Array(await f.arrayBuffer()); await show(u8, f.name); if (model && model.name === f.name) saveLast(u8, f.name); });
-// the last file is kept on the device (IndexedDB) so the installer can reopen it on site without looking for it again
+view.addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (!f || !K) return; opened(new Uint8Array(await f.arrayBuffer()), f.name); });
+// The last 10 opened files are kept on the device itself (IndexedDB): a job loaded while there was Wi-Fi opens on site without internet.
+// A file opened again under the same name replaces the kept one (a corrected project replaces the old one). Nothing leaves the device.
+const KEEP = 10;
 const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open('bergari-viewer', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
-async function saveLast(u8, name) { if (u8.length > 40e6) return; try { const db = await idb(); db.transaction('f', 'readwrite').objectStore('f').put({ name, data: u8 }, 'last'); store.set('bergari.viewer.last', JSON.stringify({ name })); refreshUI(); } catch (e) {} }
-async function loadLast() { try { const db = await idb(); return await new Promise(res => { const r = db.transaction('f').objectStore('f').get('last'); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (e) { return null; } }
-async function forgetLast() { store.del('bergari.viewer.last'); try { const db = await idb(); db.transaction('f', 'readwrite').objectStore('f').delete('last'); } catch (e) {} }
-const lastInfo = () => { try { return JSON.parse(store.get('bergari.viewer.last') || 'null'); } catch (e) { return null; } };
-$('#openLast').onclick = async () => { const l = await loadLast(); if (l && l.data) show(new Uint8Array(l.data), l.name); else { store.del('bergari.viewer.last'); refreshUI(); } };
-function enter() { $('#lock').hidden = true; $('#app').hidden = false; refreshUI(); }
+const txDone = tx => new Promise((res, rej) => { tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error('tx')); });
+const filesList = () => { try { const v = JSON.parse(store.get('bergari.viewer.files') || '[]'); return Array.isArray(v) ? v.filter(f => f && typeof f.n === 'string') : []; } catch (e) { return []; } };
+const setFiles = l => store.set('bergari.viewer.files', JSON.stringify(l));
+async function saveFile(u8, name) {
+  if (u8.length > 40e6) return;
+  try { const db = await idb(), list = filesList().filter(f => f.n !== name); list.unshift({ n: name, t: Date.now(), s: u8.length }); const drop = list.splice(KEEP);
+    const tx = db.transaction('f', 'readwrite'), st = tx.objectStore('f'); st.put({ name, data: u8 }, 'file:' + name); for (const d of drop) st.delete('file:' + d.n); await txDone(tx);
+    setFiles(list); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  } catch (e) { if (!saveFile.told) { saveFile.told = true; toast(t('noKeep'), 5000); } }
+  renderFiles();
+}
+async function loadFile(name) { try { const db = await idb(); return await new Promise(res => { const r = db.transaction('f').objectStore('f').get('file:' + name); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (e) { return null; } }
+async function dropFile(name) { setFiles(filesList().filter(f => f.n !== name)); try { const db = await idb(), tx = db.transaction('f', 'readwrite'); tx.objectStore('f').delete('file:' + name); await txDone(tx); } catch (e) {} renderFiles(); }
+async function forgetFiles() { store.del('bergari.viewer.files'); store.del('bergari.viewer.last'); try { const db = await idb(), tx = db.transaction('f', 'readwrite'); tx.objectStore('f').clear(); await Promise.race([txDone(tx), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
+// phones that used the earlier version kept one "last file": it moves into the list
+async function migrateLast() { if (!store.get('bergari.viewer.last')) return; try { const db = await idb(), old = await new Promise(res => { const r = db.transaction('f').objectStore('f').get('last'); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
+    if (old && old.data && old.name && !filesList().some(f => f.n === old.name)) { const u8 = new Uint8Array(old.data), tx = db.transaction('f', 'readwrite'), st = tx.objectStore('f'); st.put({ name: old.name, data: u8 }, 'file:' + old.name); st.delete('last'); await txDone(tx); const l = filesList(); l.unshift({ n: old.name, t: Date.now(), s: u8.length }); setFiles(l.slice(0, KEEP)); }
+    store.del('bergari.viewer.last'); } catch (e) {} renderFiles(); }
+function renderFiles() {
+  const list = filesList(), fmt = f => new Date(f.t).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'short' }) + ' · ' + (f.s / 1e6).toFixed(1).replace('.', lang === 'ru' ? ',' : '.') + ' ' + t('mb');
+  const rows = list.map((f, i) => `<div class="row frow"><button class="nm" data-open="${i}">${esc(f.n)}<small>${esc(fmt(f))}</small></button><button class="rm" data-rm="${i}" aria-label="${esc(t('rmFile'))}">×</button></div>`).join('');
+  const r = $('#recent'); r.hidden = !list.length || !!model; r.innerHTML = list.length ? `<h3>${esc(t('onDevice'))}</h3>${rows}<p class="fnote">${esc(t('kept'))}</p>` : '';
+  $('#fileList').innerHTML = list.length ? `<h3>${esc(t('onDevice'))}</h3>${rows}<p class="fnote">${esc(t('kept'))}</p>` : '';
+  if (!list.length) $('#filesSheet').hidden = true;
+}
+async function fileTap(e) {
+  const rm = e.target.closest('button[data-rm]'), op = e.target.closest('button[data-open]'), list = filesList();
+  if (rm) { const f = list[+rm.dataset.rm]; if (f) dropFile(f.n); return; }
+  if (!op) return; const f = list[+op.dataset.open]; if (!f) return;
+  const rec = await loadFile(f.n);
+  if (!rec || !rec.data) { setFiles(list.filter(x => x.n !== f.n)); renderFiles(); toast(t('gone'), 5000); return; }
+  $('#filesSheet').hidden = true; await show(new Uint8Array(rec.data), rec.name);
+  if (model && model.name === rec.name) { const l = filesList().filter(x => x.n !== f.n); l.unshift({ n: f.n, t: Date.now(), s: f.s }); setFiles(l); renderFiles(); }       // the one just opened goes to the top
+}
+$('#recent').addEventListener('click', fileTap); $('#fileList').addEventListener('click', fileTap);
+function enter() { $('#lock').hidden = true; $('#app').hidden = false; refreshUI(); migrateLast(); }
 if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 </script>
 </body>

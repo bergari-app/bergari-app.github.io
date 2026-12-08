@@ -1,5 +1,5 @@
 // BERGARI viewer: keeps the app usable without a connection. The page itself is always taken fresh from the network when there is one.
-const C = 'bergari-3451968fa7', KEEP = ['./', 'manifest.webmanifest', 'icon-192.png', 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js', 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'];
+const C = 'bergari-37bb0bf534', KEEP = ['./', 'manifest.webmanifest', 'icon-192.png', 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js', 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(KEEP)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => { const r = e.request; if (r.method !== 'GET') return;
