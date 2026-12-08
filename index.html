@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1f1b17">
+<script>window.__APP = true;</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -38,6 +39,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .primary:disabled{opacity:.55}
 #lockMsg{min-height:21px;color:var(--bad);margin:0}
 .note{color:var(--mut);font-size:13px;margin:0}
+.mark{height:76px;align-self:center;margin-bottom:2px}
+#lock .inst{align-self:center;color:var(--gold);text-decoration:underline;padding:10px;font-size:14.5px}
+#instHelp{z-index:70}
+.steps{margin:10px 0 4px;padding-left:22px;font-size:15px;line-height:1.45}.steps li{margin:0 0 8px}
 .lang{position:fixed;top:calc(10px + var(--sat));right:12px;z-index:60;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--ink)}
 .lang button{padding:7px 12px;font-size:13px;color:var(--mut)}
 .lang button.on{background:var(--gold);color:#1a1611;font-weight:600}
@@ -45,12 +50,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <div class="lang" id="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></div>
 <div id="lock" hidden>
   <form id="lockForm" autocomplete="off">
+    <svg class="mark" viewBox="136 100 250 312" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3c88f"/><stop offset="1" stop-color="#c9a96a"/></linearGradient></defs><path d="M146 124 L196 112 V400 L146 388 Z" fill="url(#mk)"/><path d="M218 138 H274 a59 59 0 0 1 0 118 H218 M218 256 H290 a59 59 0 0 1 0 118 H218" fill="none" stroke="url(#mk)" stroke-width="52"/><circle cx="183" cy="256" r="6.5" fill="#1f1b17"/></svg>
     <h1 class="brand">BERGARI</h1>
     <p class="sub" data-t="lockSub"></p>
     <input id="pw" type="password" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Password">
     <button class="primary" id="pwBtn" type="submit" data-t="enter"></button>
     <p id="lockMsg" role="alert"></p>
     <p class="note" data-t="lockNote"></p>
+    <button type="button" class="inst" data-t="install" hidden></button>
   </form>
 </div>
 
@@ -90,6 +97,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
       <p data-t="emptyHint"></p>
       <button class="primary" id="openBig" data-t="openFile"></button>
       <div id="recent" hidden></div>
+      <button class="ghost inst" data-t="install" hidden></button>
     </div>
     <div id="busy" hidden data-t="reading"></div>
     <div id="toast" hidden role="status"></div>
@@ -145,6 +153,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <dl class="kv" id="iKv"></dl>
   <div class="acts"><button id="iHide" data-t="hide"></button><button id="iOnly" data-t="only"></button><button class="g" id="iAll" data-t="showAll"></button></div>
 </div>
+<div class="sheet" id="instHelp" hidden>
+  <div class="grab"></div><button class="x" id="instX" aria-label="Close">×</button>
+  <h2 data-t="install"></h2>
+  <ol class="steps" id="instSteps"></ol>
+  <p class="fnote" data-t="instNote"></p>
+</div>
 <div class="sheet" id="filesSheet" hidden>
   <div class="grab"></div><button class="x" id="filesX" aria-label="Close">×</button>
   <h2 data-t="files"></h2>
@@ -163,12 +177,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <script type="module">
 // ---------------------------------------------------------------- language
 const T = {
-  en: { lockSub: 'Viewer for installers', enter: 'Enter', lockNote: 'This device will be remembered.', wrong: 'Wrong password', wait: s => `Too many tries — wait ${s} s`, checking: 'Checking…', noCrypto: 'Open this page over https in a modern browser.',
+  en: { install: 'Add to phone screen', instNote: 'Do this first, then enter in the app from the phone screen: the phone remembers you there.',
+    instIOS: ['Tap the Share button in the browser bar (a square with an arrow).', 'Scroll down and tap “Add to Home Screen”.', 'Tap “Add”. From now on open BERGARI from the phone screen.'],
+    instAnd: ['Open the browser menu ⋮ (top right).', 'Tap “Add to Home screen” or “Install app”.', 'Confirm. From now on open BERGARI from the phone screen.'],
+    lockSub: 'Viewer for installers', enter: 'Enter', lockNote: 'This device will be remembered.', wrong: 'Wrong password', wait: s => `Too many tries — wait ${s} s`, checking: 'Checking…', noCrypto: 'Open this page over https in a modern browser.',
     emptyHint: 'Open the .b3d file of the wardrobe from this phone.', openFile: 'Open .b3d file', files: 'Files', onDevice: 'On this device', openOther: 'Open another file', kept: 'The last 10 files stay on this device and open without internet.', gone: 'That file is no longer on this device. Open it again from the phone.', noKeep: 'Could not keep this file on the device (no free space or private mode).', rmFile: 'Remove from this device', mb: 'MB', reading: 'Reading the file…', open: 'Open', xray: 'X-ray', sizes: 'Sizes', parts: 'Parts', reset: 'Reset', back: 'Back', opacity: 'How see-through',
     hide: 'Hide', only: 'Only this', showAll: 'Show all', fold: 'Make the sheet smaller or bigger', lockDevice: 'Lock this device', tParts: n => `Boards and parts (${n})`, tFits: n => `Fittings (${n})`, cFront: 'Doors and fronts', cBack: 'Back panels', cFit: 'Fittings', cRoom: 'Room', cOther: 'Profiles and rails',
     size: 'Size', number: 'No.', material: 'Material', code: 'Code', fits: 'Fittings on it', length: 'Length', section: 'Section', fitting: 'Fitting', count: 'In this wardrobe', mm: 'mm', pcs: 'pcs',
     notB3d: 'This is not a Bazis .b3d file.', failed: 'Could not read this file.', skipped: n => `${n} unusual parts could not be drawn.`, loaded: (p, f) => `${p} parts, ${f} fittings`, W: 'W', H: 'H', D: 'D' },
-  ru: { lockSub: 'Просмотр для монтажников', enter: 'Войти', lockNote: 'Это устройство будет запомнено.', wrong: 'Неверный пароль', wait: s => `Слишком много попыток — подождите ${s} с`, checking: 'Проверка…', noCrypto: 'Откройте страницу по https в современном браузере.',
+  ru: { install: 'Добавить на экран телефона', instNote: 'Сделайте это сначала, потом входите уже в приложении с экрана телефона: телефон запоминает вас там.',
+    instIOS: ['Нажмите кнопку «Поделиться» в панели браузера (квадрат со стрелкой).', 'Прокрутите вниз и выберите «На экран „Домой“».', 'Нажмите «Добавить». Дальше открывайте BERGARI с экрана телефона.'],
+    instAnd: ['Откройте меню браузера ⋮ (справа вверху).', 'Выберите «Добавить на главный экран» или «Установить приложение».', 'Подтвердите. Дальше открывайте BERGARI с экрана телефона.'],
+    lockSub: 'Просмотр для монтажников', enter: 'Войти', lockNote: 'Это устройство будет запомнено.', wrong: 'Неверный пароль', wait: s => `Слишком много попыток — подождите ${s} с`, checking: 'Проверка…', noCrypto: 'Откройте страницу по https в современном браузере.',
     emptyHint: 'Откройте файл шкафа .b3d с этого телефона.', openFile: 'Открыть файл .b3d', files: 'Файлы', onDevice: 'На этом устройстве', openOther: 'Открыть другой файл', kept: 'Последние 10 файлов хранятся на этом устройстве и открываются без интернета.', gone: 'Этого файла больше нет на устройстве. Откройте его заново с телефона.', noKeep: 'Не удалось сохранить файл на устройстве (нет места или приватный режим).', rmFile: 'Убрать с устройства', mb: 'МБ', reading: 'Читаю файл…', open: 'Открыть', xray: 'Прозрачно', sizes: 'Размеры', parts: 'Детали', reset: 'Сброс', back: 'Назад', opacity: 'Прозрачность',
     hide: 'Скрыть', only: 'Только эту', showAll: 'Показать все', fold: 'Свернуть или развернуть карточку', lockDevice: 'Заблокировать устройство', tParts: n => `Детали (${n})`, tFits: n => `Фурнитура (${n})`, cFront: 'Двери и фасады', cBack: 'Задние стенки', cFit: 'Фурнитура', cRoom: 'Комната', cOther: 'Профили и штанги',
     size: 'Размер', number: '№', material: 'Материал', code: 'Код', fits: 'Фурнитура на детали', length: 'Длина', section: 'Сечение', fitting: 'Фурнитура', count: 'В этом шкафу', mm: 'мм', pcs: 'шт',
@@ -179,11 +199,28 @@ let lang = store.get('bergari.viewer.lang') || (/^(ru|uk|be)/i.test(navigator.la
 const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// "Add to phone screen" (only on the website version, never once it already runs from the phone screen): Android gives the browser's own
+// install prompt; an iPhone has no such prompt, so the three taps are shown instead
+let installEvt = null;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAndroid = /Android/i.test(navigator.userAgent);
+const standalone = () => { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } };
+function syncInstall() {
+  const can = !!window.__APP && !standalone() && (!!installEvt || isIOS || isAndroid);
+  document.querySelectorAll('.inst').forEach(b => { b.hidden = !can; });
+  document.querySelector('#instSteps').innerHTML = t(isIOS ? 'instIOS' : 'instAnd').map(x => `<li>${esc(x)}</li>`).join('');
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; syncInstall(); });
+window.addEventListener('appinstalled', () => { installEvt = null; document.querySelectorAll('.inst').forEach(b => { b.hidden = true; }); });
+document.querySelectorAll('.inst').forEach(b => b.addEventListener('click', async () => {
+  if (installEvt) { const e = installEvt; installEvt = null; try { e.prompt(); await e.userChoice; } catch (x) {} syncInstall(); }
+  else document.querySelector('#instHelp').hidden = false; }));
+document.querySelector('#instX').onclick = () => { document.querySelector('#instHelp').hidden = true; };
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   const gr = document.querySelector('#iGrab'); if (gr) gr.setAttribute('aria-label', t('fold'));
+  syncInstall();
   if (window.__refreshUI) window.__refreshUI();
 }
 $('#lang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; store.set('bergari.viewer.lang', lang); applyLang(); });
@@ -192,7 +229,7 @@ applyLang();
 // ---------------------------------------------------------------- the lock
 // The viewer cannot read a file without its format table K. K is stored here encrypted (AES-GCM); the key comes from the password
 // (PBKDF2-SHA256). A device that entered the right password once keeps the key, so it is not asked again. Nothing is sent anywhere.
-const LOCK = {"salt":"CBSmtbRkqtCdMsIwBJes2w==","iv":"bUKqtSh06YHBuosy","ct":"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","iter":600000};
+const LOCK = {"salt":"CBSmtbRkqtCdMsIwBJes2w==","iv":"B+VqDBRZcpxTSqMt","ct":"QITRHkkVSciDXAXG1rIh1kdKw8rlNu6c5V9/ANF3Bmh/NpPzKSj6xjJjk0rXjKVqZaBQQM7A8koBnuqjKtvH41b3DzI19HKMW8ooYhE1YrlpEyDzjkEf8BCMa2IXSzK51LndLQLSgdPcD9TyKc2ExAWpOIi0llmeos5M1ZuEPQFe1D0rwCYPGrSstlqddJ8WwgHcbwoot72Z/H/auNK9GQ4SdFBkkUgnZp9Y2aSNOnrDAyVIAUEfZwWm6QjHeDNuwVPXz89jw3XQ4foReZo4jW6ht37icXHDhFyi0/XrxGJj4VNbWNlXrBtUB5NjcoS0UcVcXObC/oMk+yAv34FxLg67fb7Ac2jv/HW1DqHosM9ufOD932xozicM7t4gN5vLIY3w+Qo/lUGosjkwDl5+VonVvg0JAzMCWxno8JmONbWqp77zrcB1ctZhX8VO0NNZI0NixMMp6RltBGJUtynuV7RNptxqUCWXmZ1Uc+P7TBPwwkbcoLf0oe3NLWVxXfubj5AKY8NVI5z/6RFOEAxqL4U+8oLZl7Aj9LQ5PuVtM9tXOOki9K3oOvn+AcfyygdIkq6KV309/Tu957P9lIrLK1Sonzx4ChjpK2wCltwftNOohDJondtPToTCTG6FzBn0NuvlxGthInsi+41WJIJUg3RG1cx91cX+5ahSLzSkSTgqqQ4O/RjdSWglrpmqCycmXfEYGSDJSLRY8tJzmL9V3SmBzJgs7FYlNKqSssixZBnZIGbsEPr8XNTXoqLKcmW76NYjlziDyVpqy0i/hDujpqJ5qFE7kcbT5oNw8vSvmRmGs5b7w/miDSPodbW6yADs831RQ4V4oOYiHljz5yr5Xj6xDGSOdZ3ubmRHh/aLfEP6j3SDcnpV05FjAs5h0RjiZ4UVyv19/rnD79Lq+fLUzDCljlUN/VgB4rRVrLeVuG9f7sNdJlMwnpKMtPLUdr5oJahGvv4qlP4fbsEZDOW9OZeLb3LdHtqAg5/gYOZh2EB32pIKueonSAFZyJgzvv6zzA6UZxunj+XlylXNsJddpj3h3VYAbeZr2u1R15wzpIpr1h/4MzsVIVFqUdJvSTfaJpYk9j/ZMDX6kKNxIdkf93UrU5QY1CJBguY5gxPE0kxsqmPJ+Yqymrz6ZBcuIsXn1l6LGkdBoHXk3qMaBhjktH/YJlhKgM6y/BvtWuawylyteoWE0XYVMNd0U87+fzz6CjFbiHQoXYe+NgIi89WEutWKYkWaAf0UjsoY4qfS6nxCHHH1++PsppZ59zhFNdR5EM4YpueAvFYkgqsliul26TFutSgpEOM8th3n5ukLGY6cGA1ATN2Im05bqyK4bHW8HHJXqh5yIT+YFL21b7muB0cnRUb5qpOkr1nl8uEWsxbsMEUU2LRvz4Ps62yYIAV/Ep5jdmjGDUA3iE+uhBflylTk5xhBuHKkDj40t/zlQ0EVFfSMqGaNuLqZilJLkA4WapARg63qRTF6XdeY2pGXxc8eem2LADKPg/zqHk/f3DF6kY9ZdG+pAokgEw6rPT32VHcgbAFOlhaM8LlrSDPjP7bkfBItvJe2M/+3odwn2ytngvYQ2aSgVIWH8Q3a4jkuaL6g4CWF8lnMX6q5DUfaSxl0J9sb8/pbha4dm5Xk4KG+5BQ71GP1nFbUpg08ca1MrWrjzU/kvxSacGSL9CFuWFQt9TlptiQkOxVmY1tCAT0c5i7fAxZfUp+x2zL5WkVuw+FNrdUp4kO6Xc4JR04PQn9AzINFU/Gn+gSU0klMrwHskibYVB8vbxQakJmld8SignxLzBhoyzB35HmfOLxiawEidyRDl8BoduBP4fTmF+QYXeQKaEDB0m/QC004BG5HK8JGmRMukHMd/sq1kbUxcNn0BJNeUfPJZjOpkwgobO3Ly30E2ePDx3wn4yk0ZV5lDRTY1ZcC+e9F8bLMIsxCIODtRNfLtXTYzemVOmaSmikE+mQfdBKgwXotEdiyJodiqRpuDFRXASDam6bbKIjzNVRV8oIVEEm/lj+5Mgly+ip/jbPOtdQSokyJfmEbsHl2O/Xt4VXlHqSavMEwkUGpdenhyXGJamx8tTmcBemPDXmd4ONNxRzyfaS08IIM5+9vJqMFVP2n4wGSKz7vSFWFWzfSZywxXP4O2Heesb4nRfCz+DVGXyAOGfGQTleUo/dfFQCPAFZ4yP1lLe5VdYn3j9S5HLOpND+irnigcmlKlg75sEXt98nEYr+qGw1PXJ+DEGrX2KZ5yk/vOcG2sKdtg+6Bmf4p1dCkU1kJYb+jrAPVKG0ojYBPaf/GAl8qedEi7rf4QdaXXt7NSjBDZu5Ko4+x1WIKWDScx52XKPB8Zb3Rzsfu8jLySUyzIuQuidg3yYo4moomaaMK97MNJB3BKZIt61RrY+ydYf/vv0I0LQRaYcRN4Hd00tlzWqL5W97LIP97b6WfLu5gRnFiAOsGWDXVsfVMhG6vMbQB2gxKyQjn99MqNf6HFb1t5ginImHHc+CYzPRbkQOvJdfQYhvNEIEOQV9dvQhSKfcrsuimyTTQGLgqlJWSZ9glX5Uf6Mww0tiF+qNwbTwNIb/Hw5fS3a4K9cEGs7mX9LcrPshS8Hzmx8Z3/+HMA4SoREJpZVBYTAHTe9yiCYC1BkUZnjoSckszzSgyfjyjCKdzDTr1mEq3C5VikNpOu2R1Z7E=","iter":600000};
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64e = u => btoa(String.fromCharCode(...u));
 let K = null;
 async function keyOf(pw) {
