@@ -2,6 +2,7 @@
  "name": "BERGARI",
  "short_name": "BERGARI",
  "description": "BERGARI wardrobe viewer for installers",
+ "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

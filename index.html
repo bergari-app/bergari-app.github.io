@@ -34,10 +34,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #lock form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;text-align:center}
 .brand{font-size:30px;letter-spacing:.32em;font-weight:600;color:var(--gold);margin:0 0 2px;padding-left:.32em}
 .sub{color:var(--mut);margin:0 0 10px}
-#pw{width:100%;height:54px;border-radius:12px;border:1px solid var(--line);background:#16130f;color:var(--txt);font-size:18px;text-align:center;letter-spacing:.12em;padding:0 14px}
+#nm{width:100%;height:54px;border-radius:12px;border:1px solid var(--line);background:#16130f;color:var(--txt);font-size:18px;text-align:center;padding:0 14px}
+#nm::placeholder{color:#7d7163}
 .primary{height:54px;border-radius:12px;background:var(--gold);color:#1a1611;font-weight:600;font-size:16px}
 .primary:disabled{opacity:.55}
-#lockMsg{min-height:21px;color:var(--bad);margin:0}
+#lockMsg{min-height:21px;color:var(--txt);margin:0;line-height:1.4}#lockMsg.bad{color:var(--bad)}
+#lock .link{align-self:center;color:var(--gold);text-decoration:underline;padding:8px;font-size:15px}
 .note{color:var(--mut);font-size:13px;margin:0}
 .mark{height:76px;align-self:center;margin-bottom:2px}
 #lock .inst{align-self:center;color:var(--gold);text-decoration:underline;padding:10px;font-size:14.5px}
@@ -53,10 +55,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <svg class="mark" viewBox="136 100 250 312" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3c88f"/><stop offset="1" stop-color="#c9a96a"/></linearGradient></defs><path d="M146 124 L196 112 V400 L146 388 Z" fill="url(#mk)"/><path d="M218 138 H274 a59 59 0 0 1 0 118 H218 M218 256 H290 a59 59 0 0 1 0 118 H218" fill="none" stroke="url(#mk)" stroke-width="52"/><circle cx="183" cy="256" r="6.5" fill="#1f1b17"/></svg>
     <h1 class="brand">BERGARI</h1>
     <p class="sub" data-t="lockSub"></p>
-    <input id="pw" type="password" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Password">
-    <button class="primary" id="pwBtn" type="submit" data-t="enter"></button>
-    <p id="lockMsg" role="alert"></p>
-    <p class="note" data-t="lockNote"></p>
+    <input id="nm" type="text" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" hidden>
+    <button class="primary" id="reqBtn" type="submit" data-t="ask" hidden></button>
+    <p id="lockMsg" role="status"></p>
+    <button type="button" class="link" id="again" data-t="again" hidden></button>
+    <p class="note" id="lockNote"></p>
     <button type="button" class="inst" data-t="install" hidden></button>
   </form>
 </div>
@@ -180,21 +183,41 @@ const T = {
   en: { install: 'Add to phone screen', instNote: 'Do this first, then enter in the app from the phone screen: the phone remembers you there.',
     instIOS: ['Tap the Share button in the browser bar (a square with an arrow).', 'Scroll down and tap “Add to Home Screen”.', 'Tap “Add”. From now on open BERGARI from the phone screen.'],
     instAnd: ['Open the browser menu ⋮ (top right).', 'Tap “Add to Home screen” or “Install app”.', 'Confirm. From now on open BERGARI from the phone screen.'],
-    lockSub: 'Viewer for installers', enter: 'Enter', lockNote: 'This device will be remembered.', wrong: 'Wrong password', wait: s => `Too many tries — wait ${s} s`, checking: 'Checking…', noCrypto: 'Open this page over https in a modern browser.',
+    lockSub: 'Viewer for installers', namePh: 'Your name', ask: 'Request access', again: 'Check again',
+    askNote: 'Your name, the type of this phone and the approximate city are sent to BERGARI. BERGARI then switches this phone on.',
+    waitNote: 'You can keep this page open or come back later. It opens by itself once this phone is allowed.',
+    st_checking: 'Checking…', st_wait: n => `Request sent${n ? ' — ' + n : ''}. Waiting for BERGARI to allow this phone…`, st_blocked: 'Access is switched off for this phone. Ask BERGARI.',
+    st_offline: 'No connection to BERGARI. Check the internet and try again.', st_expired: d => `This phone has not checked in for ${d} days. Connect to the internet once to continue.`,
+    st_clock: 'The date or time on this phone is wrong. Set it right and try again.', st_nocrypto: 'Open this page over https in a modern browser.',
+    nameShort: 'Type your name (at least 2 letters).', reqFail: 'The request could not be sent. Check the internet and try again.', reqMany: 'Too many requests from this network. Try again in an hour.',
+    sure: 'Tap again to remove access', enter: 'Enter', lockNote: '', wrong: 'Wrong password', wait: s => `Too many tries — wait ${s} s`, checking: 'Checking…', noCrypto: 'Open this page over https in a modern browser.',
     emptyHint: 'Open the .b3d file of the wardrobe from this phone.', openFile: 'Open .b3d file', files: 'Files', onDevice: 'On this device', openOther: 'Open another file', kept: 'The last 10 files stay on this device and open without internet.', gone: 'That file is no longer on this device. Open it again from the phone.', noKeep: 'Could not keep this file on the device (no free space or private mode).', rmFile: 'Remove from this device', mb: 'MB', reading: 'Reading the file…', open: 'Open', xray: 'X-ray', sizes: 'Sizes', parts: 'Parts', reset: 'Reset', back: 'Back', opacity: 'How see-through',
-    hide: 'Hide', only: 'Only this', showAll: 'Show all', fold: 'Make the sheet smaller or bigger', lockDevice: 'Lock this device', tParts: n => `Boards and parts (${n})`, tFits: n => `Fittings (${n})`, cFront: 'Doors and fronts', cBack: 'Back panels', cFit: 'Fittings', cRoom: 'Room', cOther: 'Profiles and rails',
+    hide: 'Hide', only: 'Only this', showAll: 'Show all', fold: 'Make the sheet smaller or bigger', lockDevice: 'Remove access from this phone', tParts: n => `Boards and parts (${n})`, tFits: n => `Fittings (${n})`, cFront: 'Doors and fronts', cBack: 'Back panels', cFit: 'Fittings', cRoom: 'Room', cOther: 'Profiles and rails',
     size: 'Size', number: 'No.', material: 'Material', code: 'Code', fits: 'Fittings on it', length: 'Length', section: 'Section', fitting: 'Fitting', count: 'In this wardrobe', mm: 'mm', pcs: 'pcs',
     notB3d: 'This is not a Bazis .b3d file.', failed: 'Could not read this file.', skipped: n => `${n} unusual parts could not be drawn.`, loaded: (p, f) => `${p} parts, ${f} fittings`, W: 'W', H: 'H', D: 'D' },
   ru: { install: 'Добавить на экран телефона', instNote: 'Сделайте это сначала, потом входите уже в приложении с экрана телефона: телефон запоминает вас там.',
     instIOS: ['Нажмите кнопку «Поделиться» в панели браузера (квадрат со стрелкой).', 'Прокрутите вниз и выберите «На экран „Домой“».', 'Нажмите «Добавить». Дальше открывайте BERGARI с экрана телефона.'],
     instAnd: ['Откройте меню браузера ⋮ (справа вверху).', 'Выберите «Добавить на главный экран» или «Установить приложение».', 'Подтвердите. Дальше открывайте BERGARI с экрана телефона.'],
-    lockSub: 'Просмотр для монтажников', enter: 'Войти', lockNote: 'Это устройство будет запомнено.', wrong: 'Неверный пароль', wait: s => `Слишком много попыток — подождите ${s} с`, checking: 'Проверка…', noCrypto: 'Откройте страницу по https в современном браузере.',
+    lockSub: 'Просмотр для монтажников', namePh: 'Ваше имя', ask: 'Запросить доступ', again: 'Проверить ещё раз',
+    askNote: 'В BERGARI отправляются ваше имя, тип телефона и примерный город. После этого BERGARI включает доступ для этого телефона.',
+    waitNote: 'Страницу можно оставить открытой или зайти позже. Она откроется сама, как только телефону разрешат доступ.',
+    st_checking: 'Проверка…', st_wait: n => `Запрос отправлен${n ? ' — ' + n : ''}. Ждём, пока BERGARI разрешит доступ этому телефону…`, st_blocked: 'Доступ для этого телефона выключен. Обратитесь в BERGARI.',
+    st_offline: 'Нет связи с BERGARI. Проверьте интернет и попробуйте ещё раз.', st_expired: d => `Этот телефон не выходил на связь ${d} дн. Подключитесь к интернету один раз, чтобы продолжить.`,
+    st_clock: 'На телефоне неверная дата или время. Исправьте и попробуйте ещё раз.', st_nocrypto: 'Откройте страницу по https в современном браузере.',
+    nameShort: 'Введите имя (не меньше 2 букв).', reqFail: 'Не удалось отправить запрос. Проверьте интернет и попробуйте ещё раз.', reqMany: 'Слишком много запросов из этой сети. Попробуйте через час.',
+    sure: 'Нажмите ещё раз, чтобы убрать доступ', enter: 'Войти', lockNote: '', wrong: 'Неверный пароль', wait: s => `Слишком много попыток — подождите ${s} с`, checking: 'Проверка…', noCrypto: 'Откройте страницу по https в современном браузере.',
     emptyHint: 'Откройте файл шкафа .b3d с этого телефона.', openFile: 'Открыть файл .b3d', files: 'Файлы', onDevice: 'На этом устройстве', openOther: 'Открыть другой файл', kept: 'Последние 10 файлов хранятся на этом устройстве и открываются без интернета.', gone: 'Этого файла больше нет на устройстве. Откройте его заново с телефона.', noKeep: 'Не удалось сохранить файл на устройстве (нет места или приватный режим).', rmFile: 'Убрать с устройства', mb: 'МБ', reading: 'Читаю файл…', open: 'Открыть', xray: 'Прозрачно', sizes: 'Размеры', parts: 'Детали', reset: 'Сброс', back: 'Назад', opacity: 'Прозрачность',
-    hide: 'Скрыть', only: 'Только эту', showAll: 'Показать все', fold: 'Свернуть или развернуть карточку', lockDevice: 'Заблокировать устройство', tParts: n => `Детали (${n})`, tFits: n => `Фурнитура (${n})`, cFront: 'Двери и фасады', cBack: 'Задние стенки', cFit: 'Фурнитура', cRoom: 'Комната', cOther: 'Профили и штанги',
+    hide: 'Скрыть', only: 'Только эту', showAll: 'Показать все', fold: 'Свернуть или развернуть карточку', lockDevice: 'Убрать доступ с этого телефона', tParts: n => `Детали (${n})`, tFits: n => `Фурнитура (${n})`, cFront: 'Двери и фасады', cBack: 'Задние стенки', cFit: 'Фурнитура', cRoom: 'Комната', cOther: 'Профили и штанги',
     size: 'Размер', number: '№', material: 'Материал', code: 'Код', fits: 'Фурнитура на детали', length: 'Длина', section: 'Сечение', fitting: 'Фурнитура', count: 'В этом шкафу', mm: 'мм', pcs: 'шт',
     notB3d: 'Это не файл Базис .b3d.', failed: 'Не удалось прочитать этот файл.', skipped: n => `${n} нестандартных деталей не удалось нарисовать.`, loaded: (p, f) => `деталей: ${p}, фурнитуры: ${f}`, W: 'Ш', H: 'В', D: 'Г' }
 };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+// one small database on the device: 'f' = the kept files, 'k' = this phone's own keys
+const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open('bergari-viewer', 2); r.onupgradeneeded = () => { const db = r.result; for (const n of ['f', 'k']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+const txDone = tx => new Promise((res, rej) => { tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error('tx')); });
+const kGet = async k => { try { const db = await idb(); return await new Promise(res => { const r = db.transaction('k').objectStore('k').get(k); r.onsuccess = () => res(r.result == null ? null : r.result); r.onerror = () => res(null); }); } catch (e) { return null; } };
+const kPut = async (k, v) => { try { const db = await idb(), tx = db.transaction('k', 'readwrite'); tx.objectStore('k').put(v, k); await txDone(tx); return true; } catch (e) { return false; } };
+const kDel = async k => { try { const db = await idb(), tx = db.transaction('k', 'readwrite'); tx.objectStore('k').delete(k); await txDone(tx); } catch (e) {} };
 let lang = store.get('bergari.viewer.lang') || (/^(ru|uk|be)/i.test(navigator.language || '') ? 'ru' : 'en');
 const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 const $ = s => document.querySelector(s);
@@ -221,49 +244,118 @@ function applyLang() {
   document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   const gr = document.querySelector('#iGrab'); if (gr) gr.setAttribute('aria-label', t('fold'));
   syncInstall();
+  if (window.__lockRedraw) window.__lockRedraw();
   if (window.__refreshUI) window.__refreshUI();
 }
 $('#lang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; store.set('bergari.viewer.lang', lang); applyLang(); });
 applyLang();
 
 // ---------------------------------------------------------------- the lock
-// The viewer cannot read a file without its format table K. K is stored here encrypted (AES-GCM); the key comes from the password
-// (PBKDF2-SHA256). A device that entered the right password once keeps the key, so it is not asked again. Nothing is sent anywhere.
-const LOCK = {"salt":"CBSmtbRkqtCdMsIwBJes2w==","iv":"B+VqDBRZcpxTSqMt","ct":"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","iter":600000};
+// The viewer cannot read a file without its format table K. K is stored here encrypted (AES-GCM) with a key that only the BERGARI
+// server holds. A phone asks for access once (a name is typed); the owner allows or blocks it in his admin page. An allowed phone is
+// given the key and keeps it in a form the browser will not hand out again. It may then work without internet for LOCK.days days;
+// whenever it has internet it asks again, and a phone that was blocked loses the key and the kept files.
+const LOCK = {"iv":"r5Op82WtzI3r72+h","ct":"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","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64e = u => btoa(String.fromCharCode(...u));
-let K = null;
-async function keyOf(pw) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64d(LOCK.salt), iterations: LOCK.iter }, base, 256));
+let K = null, dev = null, pollT = null, lockState = null, lockExtra = null, lastCheck = 0;
+const okInfo = () => { try { return JSON.parse(store.get('bergari.viewer.ok') || 'null'); } catch (e) { return null; } };
+const openK = async key => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(LOCK.iv) }, key, b64d(LOCK.ct))));
+const ES = { name: 'ECDSA', namedCurve: 'P-256' };
+// this phone's own pair of keys: the public half goes to BERGARI with the request, the private half signs every check and never leaves
+async function getDev() {
+  let d = await kGet('dev'); if (!d) { try { d = JSON.parse(store.get('bergari.viewer.dev') || 'null'); } catch (e) { d = null; } }
+  if (!d || !d.id) return null;
+  if (!d.priv && d.jwk) { try { d.priv = await crypto.subtle.importKey('jwk', d.jwk, ES, false, ['sign']); } catch (e) { return null; } }
+  return d.priv ? d : null;
 }
-async function openWith(raw) {
-  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(LOCK.iv) }, key, b64d(LOCK.ct))));
+async function makeDev(name) {
+  const id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  let kp = await crypto.subtle.generateKey(ES, false, ['sign']);
+  const d = { id, name, pub: b64e(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey))), priv: kp.privateKey };
+  if (await kPut('dev', d) && (await kGet('dev') || {}).priv) return d;
+  // a browser that cannot keep such a key (some private modes): an ordinary copy of the key is kept instead
+  kp = await crypto.subtle.generateKey(ES, true, ['sign']);
+  const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey), e = { id, name, pub: b64e(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey))), jwk };
+  if (!(await kPut('dev', e))) store.set('bergari.viewer.dev', JSON.stringify(e));
+  return Object.assign({ priv: kp.privateKey }, e);
 }
-const waitLeft = () => Math.max(0, Math.ceil(((+store.get('bergari.viewer.until') || 0) - Date.now()) / 1000));
-async function tryPassword(pw) {
-  const msg = $('#lockMsg'), btn = $('#pwBtn');
-  if (waitLeft()) { msg.textContent = t('wait', waitLeft()); return; }
-  btn.disabled = true; msg.style.color = 'var(--mut)'; msg.textContent = t('checking');
+const sign = async text => b64e(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, dev.priv, new TextEncoder().encode(text))));
+async function api(path, body) { const r = await fetch(LOCK.api + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' }); let j = null; try { j = await r.json(); } catch (e) {} return { s: r.status, j: j || {} }; }
+async function getCk() { const k = await kGet('ck'); if (k) return k; const raw = store.get('bergari.viewer.ck'); if (!raw) return null; try { return await crypto.subtle.importKey('raw', b64d(raw), 'AES-GCM', false, ['decrypt']); } catch (e) { return null; } }
+// ask the server about this phone -> 'allowed' | 'pending' | 'blocked' | 'unknown' | 'clock' | 'offline'
+async function check() {
+  if (!dev) return 'unknown';
+  let r; try { const ts = Date.now(); r = await api('/api/check', { id: dev.id, ts, sig: await sign(`bergari-check|${dev.id}|${ts}`) }); } catch (e) { return 'offline'; }
+  lastCheck = Date.now();
+  if (r.s === 400) return r.j.error === 'clock' ? 'clock' : 'unknown';
+  if (r.s !== 200 || !r.j.status) return 'offline';
+  if (r.j.status !== 'allowed') return r.j.status;
   try {
-    const raw = await keyOf(pw.trim().toUpperCase()); K = await openWith(raw);
-    store.set('bergari.viewer.k', b64e(raw)); store.del('bergari.viewer.fails'); store.del('bergari.viewer.until');
-    msg.textContent = ''; $('#pw').value = ''; enter();
-  } catch (e) {
-    const n = (+store.get('bergari.viewer.fails') || 0) + 1; store.set('bergari.viewer.fails', n);
-    if (n >= 3) store.set('bergari.viewer.until', Date.now() + Math.min(300, 2 ** (n - 2)) * 1000);
-    msg.style.color = 'var(--bad)'; msg.textContent = waitLeft() ? t('wait', waitLeft()) : t('wrong');
-  }
-  btn.disabled = false;
+    const key = await crypto.subtle.importKey('raw', b64d(r.j.key), 'AES-GCM', false, ['decrypt']), k = await openK(key);
+    if (!(await kPut('ck', key) && await kGet('ck'))) store.set('bergari.viewer.ck', r.j.key);
+    const now = Date.now(); store.set('bergari.viewer.ok', JSON.stringify({ until: now + (r.j.days || LOCK.days) * 86400e3, last: now, days: r.j.days || LOCK.days })); K = k; return 'allowed';
+  } catch (e) { return 'offline'; }
 }
-$('#lockForm').addEventListener('submit', e => { e.preventDefault(); const pw = $('#pw').value; if (pw) tryPassword(pw); });
+// forget on this phone: the viewer key and the kept files; with all = true also the phone's own keys (it then has to ask again)
+async function wipe(all) { K = null; store.del('bergari.viewer.ok'); store.del('bergari.viewer.ck'); await kDel('ck'); await forgetFiles(); if (all) { await kDel('dev'); store.del('bergari.viewer.dev'); dev = null; } }
+function lockView(st, extra) {
+  lockState = st; lockExtra = extra; $('#lock').hidden = false; $('#app').hidden = true;
+  const ask = st === 'ask', m = $('#lockMsg');
+  $('#nm').hidden = !ask; $('#reqBtn').hidden = !ask; $('#nm').placeholder = t('namePh'); $('#again').hidden = !['wait', 'blocked', 'offline', 'expired', 'clock'].includes(st);
+  m.textContent = ask ? (extra || '') : t('st_' + st, extra); m.className = ask && extra ? 'bad' : ['blocked', 'offline', 'expired', 'clock', 'nocrypto'].includes(st) ? 'bad' : '';
+  $('#lockNote').textContent = ask ? t('askNote') : st === 'wait' ? t('waitNote') : '';
+}
+window.__lockRedraw = () => { if (lockState && !$('#lock').hidden) lockView(lockState, lockExtra); };
+const stopPoll = () => { clearInterval(pollT); pollT = null; };
+const startPoll = () => { stopPoll(); pollT = setInterval(async () => { if (document.hidden || lockState !== 'wait') return; const st = await check(); if (st !== 'pending' && st !== 'offline') settle(st); }, 5000); };
+async function settle(st, had) {
+  if (st === 'allowed' && K) { stopPoll(); enter(); return; }
+  if (st === 'pending') { lockView('wait', dev && dev.name); startPoll(); return; }
+  stopPoll();
+  if (st === 'blocked') { await wipe(false); lockView('blocked'); return; }
+  if (st === 'unknown') { await wipe(true); lockView('ask'); return; }
+  if (st === 'clock') { lockView('clock'); return; }
+  lockView(had ? 'expired' : 'offline', LOCK.days);
+}
+async function devInfo() {
+  const n = navigator, o = { ua: String(n.userAgent || '').slice(0, 220), lang: n.language || '', scr: `${screen.width}x${screen.height}@${Math.round((window.devicePixelRatio || 1) * 10) / 10}`, plat: n.platform || '', app: standalone() ? 1 : 0 };
+  try { if (n.userAgentData && n.userAgentData.getHighEntropyValues) { const h = await n.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']); o.model = h.model || ''; o.os = ((h.platform || '') + ' ' + (h.platformVersion || '')).trim(); } } catch (e) {}
+  return o;
+}
+$('#lockForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (lockState !== 'ask') return;
+  const name = $('#nm').value.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (name.length < 2) { lockView('ask', t('nameShort')); return; }
+  $('#reqBtn').disabled = true; $('#lockMsg').className = ''; $('#lockMsg').textContent = t('st_checking');
+  try {
+    if (!dev) dev = await makeDev(name);
+    const ts = Date.now(), r = await api('/api/request', { id: dev.id, pub: dev.pub, name, ts, sig: await sign(`bergari-request|${dev.id}|${ts}|${name}`), info: await devInfo() });
+    if (r.s === 200) { dev.name = name; await settle(r.j.status === 'allowed' ? await check() : r.j.status); }
+    else if (r.s === 429) lockView('ask', t('reqMany'));
+    else { if (r.s === 409 || (r.s === 400 && r.j.error !== 'clock')) await wipe(true); lockView(r.j.error === 'clock' ? 'clock' : 'ask', t('reqFail')); }
+  } catch (x) { lockView('ask', t('reqFail')); }
+  $('#reqBtn').disabled = false;
+});
+$('#again').onclick = async () => { const was = lockState; lockView('checking'); const st = await check(); settle(st, was === 'expired'); };
+// while the app is in use it asks again now and then (and when the internet comes back): a phone that was blocked stops here
+async function recheck() { if (!K || !dev || Date.now() - lastCheck < 60e3) return; const st = await check(); if (st === 'blocked' || st === 'unknown') { await wipe(st === 'unknown'); location.reload(); } }
+window.addEventListener('online', recheck); document.addEventListener('visibilitychange', () => { if (!document.hidden) recheck(); }); setInterval(recheck, 10 * 60e3);
 (async function boot() {
-  if (!window.crypto || !crypto.subtle) { $('#lock').hidden = false; $('#lockMsg').textContent = t('noCrypto'); $('#pwBtn').disabled = true; return; }
-  const saved = store.get('bergari.viewer.k');
-  if (saved) { try { K = await openWith(b64d(saved)); enter(); return; } catch (e) { store.del('bergari.viewer.k'); } }
-  $('#lock').hidden = false; setTimeout(() => { try { $('#pw').focus(); } catch (e) {} }, 50);
+  if (!window.crypto || !crypto.subtle || !window.indexedDB) { lockView('nocrypto'); return; }
+  for (const k of ['bergari.viewer.k', 'bergari.viewer.fails', 'bergari.viewer.until']) store.del(k);                  // left by the password version
+  dev = await getDev();
+  const ok = okInfo(), now = Date.now(), ck = dev ? await getCk() : null;
+  // allowed before, still inside its days without internet (and the phone's clock was not turned back): open at once, then ask the server
+  if (ck && ok && now < ok.until && now > ok.last - 3600e3) { try { K = await openK(ck); ok.last = Math.max(ok.last, now); store.set('bergari.viewer.ok', JSON.stringify(ok)); enter(); recheck(); return; } catch (e) {} }
+  if (!dev) { lockView('ask'); return; }
+  lockView('checking'); settle(await check(), !!(ck && ok));
 })();
-async function lockDevice() { store.del('bergari.viewer.k'); K = null; await forgetFiles(); location.reload(); }
+// "Remove access from this phone": tells the server, forgets everything here; the phone would have to ask again
+async function lockDevice() {
+  const b = $('#pLock'); if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = t('sure'); setTimeout(() => { delete b.dataset.sure; b.textContent = t('lockDevice'); }, 4000); return; }
+  try { if (dev) { const ts = Date.now(); await api('/api/leave', { id: dev.id, ts, sig: await sign(`bergari-leave|${dev.id}|${ts}`) }); } } catch (e) {}
+  await wipe(true); location.reload();
+}
 
 // ---------------------------------------------------------------- reading a .b3d (Bazis BZ85): header, zlib body, a tree of named values
 const kids = n => (n && n[1] === 0 ? n[2] : []), get = (n, k) => kids(n).find(c => c[0] === k), val = (n, k) => { const c = get(n, k); return c ? c[2] : undefined; };
@@ -784,8 +876,6 @@ view.addEventListener('drop', async e => { e.preventDefault(); const f = e.dataT
 // The last 10 opened files are kept on the device itself (IndexedDB): a job loaded while there was Wi-Fi opens on site without internet.
 // A file opened again under the same name replaces the kept one (a corrected project replaces the old one). Nothing leaves the device.
 const KEEP = 10;
-const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open('bergari-viewer', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
-const txDone = tx => new Promise((res, rej) => { tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error('tx')); });
 const filesList = () => { try { const v = JSON.parse(store.get('bergari.viewer.files') || '[]'); return Array.isArray(v) ? v.filter(f => f && typeof f.n === 'string') : []; } catch (e) { return []; } };
 const setFiles = l => store.set('bergari.viewer.files', JSON.stringify(l));
 async function saveFile(u8, name) {
