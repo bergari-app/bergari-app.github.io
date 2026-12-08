@@ -106,6 +106,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink2);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:6px 16px calc(14px + var(--sab));box-shadow:0 -10px 30px rgba(0,0,0,.35);max-height:82vh;display:flex;flex-direction:column}
 .sheet .grab{align-self:center;width:42px;height:4px;border-radius:2px;background:var(--line);margin:4px 0 8px}
 .sheet h2{font-size:17px;margin:0;font-weight:600;overflow-wrap:anywhere}
+.sheet .grabber{align-self:center;width:150px;height:28px;margin:-6px 0 0;display:flex;align-items:center;justify-content:center;touch-action:none}
+.sheet .grabber .grab{margin:0}
+#iName{padding-right:36px;touch-action:none}
+#iMini{display:none;margin-top:3px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+#iMini b{color:var(--txt);font-size:16px;font-weight:600}
+#info.mini #iKv{display:none}#info.mini #iMini{display:block}#info.mini .acts{margin-top:9px}
 .sheet .x{position:absolute;right:8px;top:8px;width:44px;height:44px;font-size:22px;color:var(--mut)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0 2px;font-size:14px;overflow:auto;-webkit-overflow-scrolling:touch}
 .kv dt{color:var(--mut)}.kv dd{margin:0;overflow-wrap:anywhere}
@@ -129,8 +135,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .sw{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.25);flex:none}
 </style>
 <div class="sheet" id="info" hidden>
-  <div class="grab"></div><button class="x" id="infoX" aria-label="Close">×</button>
+  <button class="grabber" id="iGrab" aria-label="Fold"><span class="grab"></span></button><button class="x" id="infoX" aria-label="Close">×</button>
   <h2 id="iName"></h2>
+  <div id="iMini"></div>
   <dl class="kv" id="iKv"></dl>
   <div class="acts"><button id="iHide" data-t="hide"></button><button id="iOnly" data-t="only"></button><button class="g" id="iAll" data-t="showAll"></button></div>
 </div>
@@ -148,12 +155,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 const T = {
   en: { lockSub: 'Viewer for installers', enter: 'Enter', lockNote: 'This device will be remembered.', wrong: 'Wrong password', wait: s => `Too many tries — wait ${s} s`, checking: 'Checking…', noCrypto: 'Open this page over https in a modern browser.',
     emptyHint: 'Open the .b3d file of the wardrobe from this phone.', openFile: 'Open .b3d file', openLast: n => `Open last: ${n}`, reading: 'Reading the file…', open: 'Open', xray: 'X-ray', sizes: 'Sizes', parts: 'Parts', reset: 'Reset', back: 'Back', opacity: 'How see-through',
-    hide: 'Hide', only: 'Only this', showAll: 'Show all', lockDevice: 'Lock this device', tParts: n => `Boards and parts (${n})`, tFits: n => `Fittings (${n})`, cFront: 'Doors and fronts', cBack: 'Back panels', cFit: 'Fittings', cRoom: 'Room', cOther: 'Profiles and rails',
+    hide: 'Hide', only: 'Only this', showAll: 'Show all', fold: 'Make the sheet smaller or bigger', lockDevice: 'Lock this device', tParts: n => `Boards and parts (${n})`, tFits: n => `Fittings (${n})`, cFront: 'Doors and fronts', cBack: 'Back panels', cFit: 'Fittings', cRoom: 'Room', cOther: 'Profiles and rails',
     size: 'Size', number: 'No.', material: 'Material', code: 'Code', fits: 'Fittings on it', length: 'Length', section: 'Section', fitting: 'Fitting', count: 'In this wardrobe', mm: 'mm', pcs: 'pcs',
     notB3d: 'This is not a Bazis .b3d file.', failed: 'Could not read this file.', skipped: n => `${n} unusual parts could not be drawn.`, loaded: (p, f) => `${p} parts, ${f} fittings`, W: 'W', H: 'H', D: 'D' },
   ru: { lockSub: 'Просмотр для монтажников', enter: 'Войти', lockNote: 'Это устройство будет запомнено.', wrong: 'Неверный пароль', wait: s => `Слишком много попыток — подождите ${s} с`, checking: 'Проверка…', noCrypto: 'Откройте страницу по https в современном браузере.',
     emptyHint: 'Откройте файл шкафа .b3d с этого телефона.', openFile: 'Открыть файл .b3d', openLast: n => `Открыть последний: ${n}`, reading: 'Читаю файл…', open: 'Открыть', xray: 'Прозрачно', sizes: 'Размеры', parts: 'Детали', reset: 'Сброс', back: 'Назад', opacity: 'Прозрачность',
-    hide: 'Скрыть', only: 'Только эту', showAll: 'Показать все', lockDevice: 'Заблокировать устройство', tParts: n => `Детали (${n})`, tFits: n => `Фурнитура (${n})`, cFront: 'Двери и фасады', cBack: 'Задние стенки', cFit: 'Фурнитура', cRoom: 'Комната', cOther: 'Профили и штанги',
+    hide: 'Скрыть', only: 'Только эту', showAll: 'Показать все', fold: 'Свернуть или развернуть карточку', lockDevice: 'Заблокировать устройство', tParts: n => `Детали (${n})`, tFits: n => `Фурнитура (${n})`, cFront: 'Двери и фасады', cBack: 'Задние стенки', cFit: 'Фурнитура', cRoom: 'Комната', cOther: 'Профили и штанги',
     size: 'Размер', number: '№', material: 'Материал', code: 'Код', fits: 'Фурнитура на детали', length: 'Длина', section: 'Сечение', fitting: 'Фурнитура', count: 'В этом шкафу', mm: 'мм', pcs: 'шт',
     notB3d: 'Это не файл Базис .b3d.', failed: 'Не удалось прочитать этот файл.', skipped: n => `${n} нестандартных деталей не удалось нарисовать.`, loaded: (p, f) => `деталей: ${p}, фурнитуры: ${f}`, W: 'Ш', H: 'В', D: 'Г' }
 };
@@ -166,6 +173,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  const gr = document.querySelector('#iGrab'); if (gr) gr.setAttribute('aria-label', t('fold'));
   if (window.__refreshUI) window.__refreshUI();
 }
 $('#lang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; store.set('bergari.viewer.lang', lang); applyLang(); });
@@ -174,7 +182,7 @@ applyLang();
 // ---------------------------------------------------------------- the lock
 // The viewer cannot read a file without its format table K. K is stored here encrypted (AES-GCM); the key comes from the password
 // (PBKDF2-SHA256). A device that entered the right password once keeps the key, so it is not asked again. Nothing is sent anywhere.
-const LOCK = {"salt":"CBSmtbRkqtCdMsIwBJes2w==","iv":"JvBGri6dnYxP9RFk","ct":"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","iter":600000};
+const LOCK = {"salt":"CBSmtbRkqtCdMsIwBJes2w==","iv":"0pEOrNcVYqKNTE+r","ct":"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","iter":600000};
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64e = u => btoa(String.fromCharCode(...u));
 let K = null;
 async function keyOf(pw) {
@@ -291,7 +299,7 @@ const bbox2 = polys => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (cons
 // ---------------------------------------------------------------- the 3D view
 let THREE, OrbitControls, renderer, scene, camera, controls, root = null, model = null, need = true;
 const view = $('#view'), labelsEl = $('#labels');
-const state = { xray: false, sizes: false, opacity: 0.24, sel: null, cats: { front: true, back: true, fit: true, room: false, other: true }, tab: 'parts', offKinds: new Set(), only: null };
+const state = { xray: false, sizes: false, opacity: 0.24, sel: null, mini: store.get('bergari.viewer.mini') === '1', cats: { front: true, back: true, fit: true, room: false, other: true }, tab: 'parts', offKinds: new Set(), only: null };
 async function initView() {
   if (renderer) return;
   THREE = await import('three'); ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
@@ -459,7 +467,7 @@ function buildModel(body) {
   return { g0, parts, fits, pinMesh, smallMesh, bodies, singles, skipped, dims: dims.filter(d => d.mid), dimLines };
 
 }
-let pinMat, shapeMat, edgeMat;
+let pinMat, shapeMat, edgeMat, litMat;
 // colour of a fitting or of one piece of it, from its name / material name
 function hwColor(name) {
   const s = String(name).toLowerCase();
@@ -539,7 +547,7 @@ async function show(u8, name) {
     let body; try { body = await readB3D(u8); } catch (e) { throw new Error(e.message === 'magic' ? 'notB3d' : 'failed'); }
     const built = buildModel(body);
     if (!built.parts.length && !built.fits.length) throw new Error('failed');
-    if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose && o.material !== shapeMat && o.material !== pinMat && o.material !== edgeMat) o.material.dispose(); }); }
+    if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose && o.material !== shapeMat && o.material !== pinMat && o.material !== edgeMat && o.material !== litMat) o.material.dispose(); }); }
     root = new THREE.Group(); root.add(built.g0); for (const im of [built.pinMesh, built.smallMesh, built.dimLines, ...built.bodies]) if (im) root.add(im); scene.add(root);
     built.parts.forEach((p, i) => { p.i = i; p.mesh.userData.part = i; p.hidden = p.off; }); for (const f of built.fits) f.hidden = f.off;
     model = built; model.name = name; state.sel = null; state.cats.room = false; state.offKinds.clear(); state.only = null; history.length = 0; syncUndo();
@@ -569,9 +577,20 @@ function applyVis() {
   renderer.sortObjects = !state.xray;
   // a tapped fitting: every fitting of the same kind lights up
   const kind = state.sel && state.sel.fit != null ? model.fits[state.sel.fit].kind : null, c = new THREE.Color();
+  // a tapped board shows its own drilling: every fitting that sits in it (hinges, confirmats, dowels, cams …) lights up and is drawn
+  // on top, so it is seen through the board itself and through whatever stands in front of it
+  const sp = state.sel && state.sel.part != null && state.cats.fit && shown(model.parts[state.sel.part]) ? state.sel.part : null, mine = fi => sp != null && on[fi] && model.fits[fi].parts.has(sp);
   if (kind !== model.litKind) { model.litKind = kind;
-    for (const im of [model.pinMesh, model.smallMesh, ...model.bodies]) if (im) { im.userData.fitOf.forEach((fi, i) => im.setColorAt(i, c.set(kind && model.fits[fi].kind === kind ? '#ffb300' : im.userData.base[i]))); im.instanceColor.needsUpdate = true; }
-    for (const x of model.singles) x.material.emissive.set(kind && model.fits[x.userData.fit].kind === kind ? '#a86a00' : '#000000'); }
+    for (const im of [model.pinMesh, model.smallMesh, ...model.bodies]) if (im) { im.userData.fitOf.forEach((fi, i) => im.setColorAt(i, c.set(kind && model.fits[fi].kind === kind ? '#ffb300' : im.userData.base[i]))); im.instanceColor.needsUpdate = true; } }
+  for (const x of model.singles) x.material.emissive.set((kind && model.fits[x.userData.fit].kind === kind) || mine(x.userData.fit) ? '#a86a00' : '#000000');
+  if (model.lit) { root.remove(model.lit); for (const o of model.lit.children) o.dispose(); model.lit = null; }
+  if (sp != null) { const grp = new THREE.Group();
+    if (!litMat) litMat = new THREE.MeshPhongMaterial({ color: '#ffb300', emissive: '#6b4300', shininess: 40, specular: 0x333333, side: THREE.DoubleSide, transparent: true });
+    for (const im of [model.pinMesh, model.smallMesh, ...model.bodies]) { if (!im) continue; const idx = []; im.userData.fitOf.forEach((fi, i) => { if (mine(fi)) idx.push(i); }); if (!idx.length) continue;
+      const o = new THREE.InstancedMesh(im.geometry, litMat, idx.length); idx.forEach((i, k) => o.setMatrixAt(k, im.userData.mats[i])); o.instanceMatrix.needsUpdate = true; o.frustumCulled = false;
+      o.renderOrder = grp.children.length ? 21 : 20; if (!grp.children.length) o.onBeforeRender = r => r.clearDepth();      // the first one wipes the depth: they all land on top
+      grp.add(o); }
+    if (grp.children.length) { root.add(grp); model.lit = grp; } }
   if (model.dimLines) model.dimLines.visible = state.sizes;
   $('#bXray').classList.toggle('on', state.xray); $('#bSize').classList.toggle('on', state.sizes); $('#op').hidden = !state.xray;
   buildLabels(); need = true;
@@ -619,6 +638,9 @@ function pick(e) {
   // see-through: a fitting inside a board wins over the board in front of it
   let hit = hits[0]; if (state.xray && hit && hit.object.userData.part != null) { const f = hits.find(h => h.object.userData.part == null); if (f) hit = f; }
   if (!hit) { state.sel = null; closeSheets(); applyVis(); return; }
+  // a second tap on what is already selected takes the selection off (same as the cross)
+  const again = state.sel && (hit.object.userData.part != null ? state.sel.part === hit.object.userData.part : state.sel.fit === fitOf(hit));
+  if (again) { state.sel = null; $('#info').hidden = true; applyVis(); return; }
   if (hit.object.userData.part != null) state.sel = { part: hit.object.userData.part };
   else state.sel = { fit: fitOf(hit), pipe: hit.object.userData.pipe };
   applyVis(); openInfo();
@@ -634,9 +656,9 @@ function toast(text, ms) { const el = $('#toast'); el.hidden = !text; el.textCon
 function closeSheets() { $('#info').hidden = true; $('#partsSheet').hidden = true; }
 function openInfo() {
   if (!model || !state.sel) return; $('#partsSheet').hidden = true;
-  const kv = []; let title;
+  const kv = []; let title, mini;
   if (state.sel.part != null) {
-    const p = model.parts[state.sel.part]; title = p.name;
+    const p = model.parts[state.sel.part]; title = p.name; mini = `<b>${esc(sizeText(p))}</b> ${t('mm')}` + (p.no ? ` · № ${esc(p.no)}` : '');
     kv.push([t(p.kind === 'profile' || p.kind === 'bent' ? 'length' : 'size'), `<span class="big">${esc(sizeText(p))}</span> ${t('mm')}`]);
     if (p.no) kv.push([t('number'), esc(p.no)]);
     if (p.mat) kv.push([t('material'), esc(p.mat)]);
@@ -647,11 +669,20 @@ function openInfo() {
     const f = model.fits[state.sel.fit]; title = f.name;
     if (f.code) kv.push([t('code'), esc(f.code)]);
     kv.push([t('count'), `${model.fits.filter(x => x.kind === f.kind).length} ${t('pcs')}`]);
+    mini = (state.sel.pipe ? `<b>${state.sel.pipe}</b> ${t('mm')} · ` : '') + `${model.fits.filter(x => x.kind === f.kind).length} ${t('pcs')}` + (f.code ? ` · ${esc(f.code)}` : '');
     if (state.sel.pipe) kv.unshift([t('length'), `<span class="big">${state.sel.pipe}</span> ${t('mm')}`]);
     $('#iHide').hidden = false; $('#iOnly').hidden = true;
   }
-  $('#iName').textContent = title; $('#iKv').innerHTML = kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join(''); $('#info').hidden = false;
+  $('#iName').textContent = title; $('#iMini').innerHTML = mini; $('#iKv').innerHTML = kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join(''); $('#info').classList.toggle('mini', state.mini); $('#info').hidden = false;
 }
+// the part sheet folds so it does not cover the part: swipe its handle (or the name) down -> only the name, the size with the number and
+// the three buttons stay; swipe up, or tap the handle -> everything again. It stays the way it was left, also for the next part.
+function setMini(v) { state.mini = !!v; $('#info').classList.toggle('mini', state.mini); $('#iGrab').setAttribute('aria-expanded', String(!state.mini)); store.set('bergari.viewer.mini', state.mini ? '1' : ''); need = true; }
+for (const el of [$('#iGrab'), $('#iName')]) { let y0 = null, moved = false;
+  el.addEventListener('pointerdown', e => { y0 = e.clientY; moved = false; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
+  el.addEventListener('pointermove', e => { if (y0 == null) return; const dy = e.clientY - y0; if (Math.abs(dy) > 16) { moved = true; setMini(dy > 0); y0 = e.clientY; } });
+  const end = e => { if (y0 != null && !moved && e.type === 'pointerup' && el.id === 'iGrab') setMini(!state.mini); y0 = null; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); }
 function showAll() { if (!model) return; snap(); for (const p of model.parts) p.hidden = false; for (const f of model.fits) f.hidden = false; state.offKinds.clear(); state.only = null; for (const k of ['front', 'back', 'fit', 'other']) state.cats[k] = true; applyVis(); refreshUI(); }
 // Reset: everything back as it was when the file was opened
 function resetAll() { if (!model) return; snap(); for (const p of model.parts) p.hidden = p.off; for (const f of model.fits) f.hidden = f.off; state.offKinds.clear(); state.only = null;
