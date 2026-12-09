@@ -255,7 +255,7 @@ applyLang();
 // server holds. A phone asks for access once (a name is typed); the owner allows or blocks it in his admin page. An allowed phone is
 // given the key and keeps it in a form the browser will not hand out again. It may then work without internet for LOCK.days days;
 // whenever it has internet it asks again, and a phone that was blocked loses the key and the kept files.
-const LOCK = {"iv":"BXE07Wgu7qTRGVGS","ct":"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","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
+const LOCK = {"iv":"w6ThiNi/SNVMzO/n","ct":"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","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64e = u => btoa(String.fromCharCode(...u));
 let K = null, dev = null, pollT = null, lockState = null, lockExtra = null, lastCheck = 0;
 const okInfo = () => { try { return JSON.parse(store.get('bergari.viewer.ok') || 'null'); } catch (e) { return null; } };
@@ -518,8 +518,11 @@ function matColor(mat, name) {
 }
 const catOf = (name, mat, type) => {
   const s = (String(name) + ' ' + String(mat)).toLowerCase(), nm = String(name).split('\r')[0].trim().toLowerCase();
-  // the room drawn around the furniture (walls, floor, ceiling): by its exact name or its plaster / concrete "material" — never a furniture part
-  if (/^(стена|стены|стіна|стіни|пол|підлога|потолок|стеля|wall|walls|floor|ceiling)(\s*\d+)?$/.test(nm) || /штукатур|бетон|кирпич|цегл|plaster|concrete/.test(String(mat).toLowerCase())) return 'room';
+  // the room drawn around the furniture (walls, floor, ceiling): by its exact name or its plaster / concrete "material" — never a furniture part.
+  // 9 Dec: a BOARD whose decor is only called concrete (a sheet material «… Бетонный камень 2800х2070х18») is furniture — on one order
+  // every door, the kick board, the cornice and the side strips were taken for the room and hidden.
+  const m = String(mat).toLowerCase(), board = /дсп|лдсп|мдф|mdf|хдф|hdf|двп|фанер|plywood|шпон|\d{3,4}\s*[xх×]\s*\d{3,4}/.test(m);
+  if (/^(стена|стены|стіна|стіни|пол|підлога|потолок|стеля|wall|walls|floor|ceiling)(\s*\d+)?$/.test(nm) || (!board && /штукатур|бетон|кирпич|цегл|plaster|concrete/.test(m))) return 'room';
   if (type !== K.T.panel) return 'other';
   if (/фасад|двер|door|front/.test(s)) return 'front';
   if (/задн|back/.test(s)) return 'back';
@@ -529,7 +532,10 @@ function buildModel(body) {
   const N = K.n, g0 = new THREE.Group(); g0.scale.setScalar(0.001);
   const parts = [], insts = []; let skipped = 0;
   const defs = new Map(kids(get(body, N.furn)).map(d => [val(d, N.fid), d]));
-  const dimsRaw = [], roomLayer = /приміщ|помещ|кімнат|комнат|room/i; let blockSeq = 0;
+  const dimsRaw = [], notesRaw = [], roomLayer = /приміщ|помещ|кімнат|комнат|room/i; let blockSeq = 0;
+  // 9 Dec: the BERGARI Bazis add-on writes a text as a block «Надпись: …» = a flat drawing of the letters' outlines + a marker object whose name
+  // is TI3D{"text":…,"size":…,"color":…}. noteOf(block) = that marker's data, or null for any other block.
+  const noteOf = o => { for (const c of kids(get(o, N.objs))) { const nm = String(val(c, N.name) || ''); if (val(c, N.type) === K.T.sketch && nm.startsWith('TI3D{')) { try { return JSON.parse(nm.slice(4)); } catch (e) { return {}; } } } return null; };
   // ctx: room = inside a layer named "room"; off = inside something the designer switched off; block = the assembly (handle, leg …) it belongs to
   (function walk(n, parent, ctx, firstOnly) {
     let seen = 0;
@@ -541,13 +547,16 @@ function buildModel(body) {
       parent.add(g);
       const vis = get(o, N.vis), off = ctx.off || (!!vis && vis[1] === 2);
       if (type === K.T.dim) { if (!off) dimsRaw.push({ g, size: val(o, N.dsize), len: val(o, N.dlen), value: val(o, N.dval) }); continue; }
+      if (type === K.T.sketch) {                               // a flat drawing: only the letters of a text note are drawn (not the marker itself)
+        if (ctx.note && !off && !String(val(o, N.name) || '').startsWith('TI3D{')) notesRaw.push({ g, bytes: val(o, N.contour), note: ctx.note, color: val(o, N.color) });
+        continue; }
       if (K.T.skip.includes(type)) continue;
-      const next = { room: ctx.room || (type === K.T.layer && roomLayer.test(String(val(o, N.name)))), off, block: type === K.T.block ? ++blockSeq : ctx.block };
+      const next = { room: ctx.room || (type === K.T.layer && roomLayer.test(String(val(o, N.name)))), off, block: type === K.T.block ? ++blockSeq : ctx.block, note: type === K.T.block ? noteOf(o) : null };
       if (type === K.T.fast) insts.push({ o, g, off });
       else if ([K.T.panel, K.T.prof, K.T.rev, K.T.sweep, K.T.mesh].includes(type)) { const p = makePart(o, type, g); if (p) { p.off = off; p.i0 = parts.length; p.block = ctx.block; if (ctx.room) p.cat = 'room'; parts.push(p); } else skipped++; }
       const ch = get(o, N.objs); if (ch) walk(ch, g, next, type === K.T.cut);
     }
-  })(get(body, N.model), g0, { room: false, off: false, block: null }, false);
+  })(get(body, N.model), g0, { room: false, off: false, block: null, note: null }, false);
   g0.updateMatrixWorld(true);
   // fittings, as close to the real thing as the file allows:
   //  · a fitting that carries its own 3D shape in the file (hinges, handles, rail holders, magnets, sockets …) is drawn with that shape;
@@ -639,6 +648,28 @@ function buildModel(body) {
       dims.push({ a: V(a.x, a.y, b.z), b: V(a.x, b.y, b.z), a2: V(a.x - o, a.y, b.z), b2: V(a.x - o, b.y, b.z), text: mm(s.y), auto: 1 });
       dims.push({ a: V(b.x, a.y, a.z), b: V(b.x, a.y, b.z), a2: V(b.x + o, a.y, a.z), b2: V(b.x + o, a.y, b.z), text: mm(s.z), auto: 1 }); }
   }
+  // text notes: the letters' outlines -> filled letters, at the place, size and colour they have in Bazis
+  let noteMesh = null; const noteBox = new THREE.Box3(), notes = [];
+  { const pos = [], col = [], area = q => { let a = 0; for (let i = 0; i < q.length; i++) { const u = q[i], w = q[(i + 1) % q.length]; a += u[0] * w[1] - w[0] * u[1]; } return a / 2; };
+    const inside = (pt, q) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > pt[1]) !== (q[j][1] > pt[1]) && pt[0] < (q[j][0] - q[i][0]) * (pt[1] - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; };
+    for (const n of notesRaw) {
+      let loops = null; try { loops = parseContour(n.bytes); } catch (e) {}
+      if (!loops) continue;
+      loops = loops.map(q => { const r = q.slice(); const a = r[0], z = r[r.length - 1]; if (r.length > 1 && Math.abs(a[0] - z[0]) < 0.05 && Math.abs(a[1] - z[1]) < 0.05) r.pop(); return r; }).filter(q => q.length >= 3 && Math.abs(area(q)) > 1e-6);
+      if (!loops.length) continue;
+      const hex = /^[0-9a-f]{6}$/i.test(String(n.note.color || '')) ? '#' + n.note.color : isFinite(n.color) ? '#' + [n.color & 255, (n.color >> 8) & 255, (n.color >> 16) & 255].map(v => v.toString(16).padStart(2, '0')).join('') : '#141210';
+      const c = new THREE.Color(hex), depth = loops.map(q => loops.filter(o => o !== q && inside(q[0], o)).length), box = new THREE.Box3();
+      loops.forEach((q, i) => { if (depth[i] % 2) return;                                   // an outline inside an outline is a hole (the eye of «o»), inside that a letter again
+        const holes = loops.filter((h, j) => depth[j] === depth[i] + 1 && inside(h[0], q));
+        const V = l => l.map(v => new THREE.Vector2(v[0], v[1])); let outer = V(q), hs = holes.map(V);
+        if (!THREE.ShapeUtils.isClockWise(outer)) outer.reverse(); hs = hs.map(h => (THREE.ShapeUtils.isClockWise(h) ? h.reverse() : h));
+        let tris = []; try { tris = THREE.ShapeUtils.triangulateShape(outer, hs); } catch (e) {}
+        const all = outer.concat(...hs).map(v => P(n.g, v.x, v.y));
+        for (const t of tris) for (const k of t) { const w = all[k]; pos.push(w.x, w.y, w.z); col.push(c.r, c.g, c.b); box.expandByPoint(w); } });
+      if (!box.isEmpty()) { noteBox.union(box); notes.push({ text: String(n.note.text || ''), size: +n.note.size || 0, color: hex, box }); }
+    }
+    if (pos.length) { const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gm.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      noteMesh = new THREE.Mesh(gm, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); noteMesh.renderOrder = 4; } }
   let dimLines = null;
   if (dims.length) { const v = [], L = (p, q) => v.push(p.x, p.y, p.z, q.x, q.y, q.z);
     for (const d of dims) { const u = d.b2.clone().sub(d.a2), len = u.length(); if (len < 1e-6) continue; u.normalize(); const w = d.a2.clone().sub(d.a); const ext = w.length() > 1e-6 ? w.clone().normalize() : new THREE.Vector3(0, 1, 0), ah = Math.min(0.045, Math.max(0.012, len * 0.05));
@@ -646,7 +677,7 @@ function buildModel(body) {
       for (const [pt, sg] of [[d.a2, 1], [d.b2, -1]]) for (const side of [1, -1]) L(pt, pt.clone().addScaledVector(u, sg * ah).addScaledVector(ext, side * ah * 0.3));
       d.mid = d.a2.clone().add(d.b2).multiplyScalar(0.5); }
     const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); dimLines = new THREE.LineSegments(gm, new THREE.LineBasicMaterial({ color: '#141210', depthTest: false, transparent: true })); dimLines.renderOrder = 5; }
-  return { g0, parts, fits, pinMesh, smallMesh, bodies, singles, skipped, dims: dims.filter(d => d.mid), dimLines };
+  return { g0, parts, fits, pinMesh, smallMesh, bodies, singles, skipped, dims: dims.filter(d => d.mid), dimLines, noteMesh, noteBox, notes };
 
 }
 let pinMat, shapeMat, edgeMat, litMat;
@@ -732,7 +763,7 @@ async function show(u8, name) {
     const built = buildModel(body);
     if (!built.parts.length && !built.fits.length) throw new Error('failed');
     if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose && o.material !== shapeMat && o.material !== pinMat && o.material !== edgeMat && o.material !== litMat) o.material.dispose(); }); }
-    root = new THREE.Group(); root.add(built.g0); for (const im of [built.pinMesh, built.smallMesh, built.dimLines, ...built.bodies]) if (im) root.add(im); scene.add(root);
+    root = new THREE.Group(); root.add(built.g0); for (const im of [built.pinMesh, built.smallMesh, built.dimLines, built.noteMesh, ...built.bodies]) if (im) root.add(im); scene.add(root);
     built.parts.forEach((p, i) => { p.i = i; p.mesh.userData.part = i; p.hidden = p.off; }); for (const f of built.fits) f.hidden = f.off;
     model = built; model.name = name; state.sel = null; state.cats.room = false; state.offKinds.clear(); state.only = null; history.length = 0; syncUndo();
     $('#fname').textContent = name; for (const id of ['#bXray', '#bSize', '#bParts', '#bHome']) $(id).disabled = false;
@@ -779,7 +810,7 @@ function applyVis() {
   $('#bXray').classList.toggle('on', state.xray); $('#bSize').classList.toggle('on', state.sizes); $('#op').hidden = !state.xray;
   buildLabels(); need = true;
 }
-function bounds() { const b = new THREE.Box3(); for (const p of model.parts) if (shown(p)) b.union(p.box); if (b.isEmpty()) for (const p of model.parts) if (p.cat !== 'room') b.union(p.box); if (b.isEmpty()) for (const p of model.parts) b.union(p.box); if (b.isEmpty()) for (const im of [model.pinMesh, ...model.bodies]) if (im) b.expandByObject(im); return b; }
+function bounds() { const b = new THREE.Box3(); for (const p of model.parts) if (shown(p)) b.union(p.box); if (!b.isEmpty() && model.noteBox && !model.noteBox.isEmpty()) b.union(model.noteBox); if (b.isEmpty()) for (const p of model.parts) if (p.cat !== 'room') b.union(p.box); if (b.isEmpty()) for (const p of model.parts) b.union(p.box); if (b.isEmpty()) for (const im of [model.pinMesh, ...model.bodies]) if (im) b.expandByObject(im); return b; }
 function home() {
   const b = bounds(), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), r = Math.max(0.2, s.length() / 2);
   const fov = camera.fov * Math.PI / 180, dist = r / Math.sin(Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * camera.aspect)) / 2) * 1.02;
