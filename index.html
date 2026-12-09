@@ -61,6 +61,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <button type="button" class="link" id="again" data-t="again" hidden></button>
     <p class="note" id="lockNote"></p>
     <button type="button" class="inst" data-t="install" hidden></button>
+    <p class="note"><a id="ownerLink" href="./admin/" data-t="ownerLink" hidden style="color:inherit;opacity:.7"></a></p>
   </form>
 </div>
 
@@ -185,7 +186,7 @@ const T = {
     instAnd: ['Open the browser menu ⋮ (top right).', 'Tap “Add to Home screen” or “Install app”.', 'Confirm. From now on open BERGARI from the phone screen.'],
     lockSub: 'Viewer for installers', namePh: 'Your name', ask: 'Request access', again: 'Check again',
     askNote: 'Your name, the type of this phone and where it is are sent to BERGARI — now, and each time the app is opened. Please allow location when the phone asks. BERGARI then switches this phone on.', locAsk: 'Allow location if the phone asks…',
-    waitNote: 'You can keep this page open or come back later. It opens by itself once this phone is allowed.',
+    waitNote: 'You can keep this page open or come back later. It opens by itself once this phone is allowed.', ownerLink: 'Owner? Sign in to Admin — this browser then opens by itself',
     st_checking: 'Checking…', st_wait: n => `Request sent${n ? ' — ' + n : ''}. Waiting for BERGARI to allow this phone…`, st_blocked: 'Access is switched off for this phone. Ask BERGARI.',
     st_offline: 'No connection to BERGARI. Check the internet and try again.', st_expired: d => `This phone has not checked in for ${d} days. Connect to the internet once to continue.`,
     st_clock: 'The date or time on this phone is wrong. Set it right and try again.', st_nocrypto: 'Open this page over https in a modern browser.',
@@ -200,7 +201,7 @@ const T = {
     instAnd: ['Откройте меню браузера ⋮ (справа вверху).', 'Выберите «Добавить на главный экран» или «Установить приложение».', 'Подтвердите. Дальше открывайте BERGARI с экрана телефона.'],
     lockSub: 'Просмотр для монтажников', namePh: 'Ваше имя', ask: 'Запросить доступ', again: 'Проверить ещё раз',
     askNote: 'В BERGARI отправляются ваше имя, тип телефона и место, где он находится — сейчас и при каждом открытии приложения. Разрешите доступ к геопозиции, когда телефон спросит. После этого BERGARI включает доступ для этого телефона.', locAsk: 'Разрешите геопозицию, если телефон спросит…',
-    waitNote: 'Страницу можно оставить открытой или зайти позже. Она откроется сама, как только телефону разрешат доступ.',
+    waitNote: 'Страницу можно оставить открытой или зайти позже. Она откроется сама, как только телефону разрешат доступ.', ownerLink: 'Владелец? Войдите в Admin — этот браузер откроется сам',
     st_checking: 'Проверка…', st_wait: n => `Запрос отправлен${n ? ' — ' + n : ''}. Ждём, пока BERGARI разрешит доступ этому телефону…`, st_blocked: 'Доступ для этого телефона выключен. Обратитесь в BERGARI.',
     st_offline: 'Нет связи с BERGARI. Проверьте интернет и попробуйте ещё раз.', st_expired: d => `Этот телефон не выходил на связь ${d} дн. Подключитесь к интернету один раз, чтобы продолжить.`,
     st_clock: 'На телефоне неверная дата или время. Исправьте и попробуйте ещё раз.', st_nocrypto: 'Откройте страницу по https в современном браузере.',
@@ -255,7 +256,7 @@ applyLang();
 // server holds. A phone asks for access once (a name is typed); the owner allows or blocks it in his admin page. An allowed phone is
 // given the key and keeps it in a form the browser will not hand out again. It may then work without internet for LOCK.days days;
 // whenever it has internet it asks again, and a phone that was blocked loses the key and the kept files.
-const LOCK = {"iv":"w6ThiNi/SNVMzO/n","ct":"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","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
+const LOCK = {"iv":"v1RXJ5BJAtAxLd2a","ct":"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","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64e = u => btoa(String.fromCharCode(...u));
 let K = null, dev = null, pollT = null, lockState = null, lockExtra = null, lastCheck = 0;
 const okInfo = () => { try { return JSON.parse(store.get('bergari.viewer.ok') || 'null'); } catch (e) { return null; } };
@@ -284,6 +285,7 @@ async function makeDev(name) {
   const id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
   let kp = await crypto.subtle.generateKey(ES, false, ['sign']), ek = await crypto.subtle.generateKey(EH, false, ['deriveKey']);
   const d = { id, name, pub: await rawPub(kp.publicKey), epub: await rawPub(ek.publicKey), priv: kp.privateKey, epriv: ek.privateKey };
+  store.set('bergari.viewer.has', '1');
   if (await kPut('dev', d) && ((await kGet('dev')) || {}).epriv) return d;
   // a browser that cannot keep such keys (some private modes): ordinary copies are kept instead
   kp = await crypto.subtle.generateKey(ES, true, ['sign']); ek = await crypto.subtle.generateKey(EH, true, ['deriveKey']);
@@ -295,7 +297,10 @@ const sign = async text => b64e(new Uint8Array(await crypto.subtle.sign({ name: 
 async function api(path, body) { const r = await fetch(LOCK.api + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' }); let j = null; try { j = await r.json(); } catch (e) {} return { s: r.status, j: j || {} }; }
 async function getCk() { const k = await kGet('ck'); if (k) return k; const raw = store.get('bergari.viewer.ck'); if (!raw) return null; try { return await crypto.subtle.importKey('raw', b64d(raw), 'AES-GCM', false, ['decrypt']); } catch (e) { return null; } }
 // what kind of device this is, for the server's "is it still the same phone" look: family and, where the browser tells it, the model
-const fpOf = i => { const ua = i.ua || ''; return (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'other') + '|' + String(i.model || '').replace(/\|/g, ' ').slice(0, 40); };
+const tidy = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const famOf = ua => (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'other');
+// 9 Dec: tidied the same way the server tidies it — a model name with a double or trailing space made the signature differ, and the phone was sent back to "ask" for ever
+const fpOf = i => tidy(famOf(i.ua || '') + '|' + tidy(String(i.model || '').replace(/\|/g, ' '), 40), 60);
 // only one ask at a time — in this page and across this browser's other tabs — because every answer brings the ticket for the next ask
 let askChain = Promise.resolve();
 const oneAtATime = fn => { const run = () => (navigator.locks && navigator.locks.request ? navigator.locks.request('bergari-check', fn) : fn()), p = askChain.then(run, run); askChain = p.catch(() => {}); return p; };
@@ -306,7 +311,9 @@ async function checkNow() {
   let r; try { const ts = Date.now(), tok = (await kGet('tok')) || store.get('bergari.viewer.tok') || '', fp = fpOf(await devInfo());        // the ticket lives next to the keys
     r = await api('/api/check', { v: 2, id: dev.id, ts, tok, epub: dev.epub, fp, sig: await sign(`bergari-check|${dev.id}|${ts}|${tok}|${dev.epub}|${fp}`) }); } catch (e) { return 'offline'; }
   lastCheck = Date.now();
-  if (r.s === 400) return r.j.error === 'clock' ? 'clock' : 'unknown';
+  // 9 Dec: only the server's plain "I do not know this phone" is 'unknown'. Any other refusal of the ask itself keeps the phone's keys
+  // ('badkey': the ask screen, nothing thrown away) — before, every such answer threw the keys away and the name was asked again.
+  if (r.s === 400) return r.j.error === 'clock' ? 'clock' : 'badkey';
   if (r.s !== 200 || !r.j.status) return 'offline';
   if (r.j.next) { if (await kPut('tok', r.j.next)) store.del('bergari.viewer.tok'); else store.set('bergari.viewer.tok', r.j.next); }
   if (r.j.status !== 'allowed') return r.j.status;
@@ -320,23 +327,28 @@ async function checkNow() {
   } catch (e) { return 'offline'; }
 }
 // forget on this phone: the viewer key and the kept files; with all = true also the phone's own keys (it then has to ask again)
-async function wipe(all) { K = null; store.del('bergari.viewer.ok'); store.del('bergari.viewer.ck'); store.del('bergari.viewer.tok'); await kDel('tok'); await kDel('ck'); await forgetFiles(); if (all) { await kDel('dev'); store.del('bergari.viewer.dev'); dev = null; } }
+async function wipe(all) { K = null; store.del('bergari.viewer.ok'); store.del('bergari.viewer.ck'); store.del('bergari.viewer.tok'); await kDel('tok'); await kDel('ck'); await forgetFiles(); if (all) { await kDel('dev'); store.del('bergari.viewer.dev'); store.del('bergari.viewer.has'); dev = null; } }
 function lockView(st, extra) {
   lockState = st; lockExtra = extra; $('#lock').hidden = false; $('#app').hidden = true;
   const ask = st === 'ask', m = $('#lockMsg');
   $('#nm').hidden = !ask; $('#reqBtn').hidden = !ask; $('#nm').placeholder = t('namePh'); $('#again').hidden = !['wait', 'blocked', 'offline', 'expired', 'clock'].includes(st);
   m.textContent = ask ? (extra || '') : t('st_' + st, extra); m.className = ask && extra ? 'bad' : ['blocked', 'offline', 'expired', 'clock', 'nocrypto'].includes(st) ? 'bad' : '';
-  $('#lockNote').textContent = ask ? t('askNote') : st === 'wait' ? t('waitNote') : '';
+  $('#lockNote').textContent = ask ? t('askNote') : st === 'wait' ? t('waitNote') : ''; $('#ownerLink').hidden = !(ask || st === 'wait') || !!adminTok();
 }
 window.__lockRedraw = () => { if (lockState && !$('#lock').hidden) lockView(lockState, lockExtra); };
 const stopPoll = () => { clearInterval(pollT); pollT = null; };
 const startPoll = () => { stopPoll(); pollT = setInterval(async () => { if (document.hidden || lockState !== 'wait') return; const st = await check(); if (st !== 'pending' && st !== 'offline') settle(st); }, 5000); };
 async function settle(st, had) {
   if (st === 'allowed' && K) { stopPoll(); enter(); reportPlace(); return; }
-  if (st === 'pending') { lockView('wait', dev && dev.name); startPoll(); return; }
+  if (st === 'pending') { lockView('wait', dev && dev.name); startPoll(); if (await ownerAllow()) settle(await check()); return; }
   stopPoll();
   if (st === 'blocked') { await wipe(false); lockView('blocked'); return; }
-  if (st === 'unknown') { await wipe(true); lockView('ask'); return; }
+  // 9 Dec: the server no longer has this phone (removed in Admin) but the phone still has its keys and its name: it asks again by itself —
+  // the request shows up in Admin under the same name, nobody types a name twice. Only a phone without keys sees the name box.
+  if (st === 'unknown') { await wipe(false); if (dev && dev.name && !reasked) { reasked = true; lockView('checking'); const r = await sendRequest(dev.name, false); if (r && r.s === 200) { settle(r.j.status === 'allowed' ? await check() : r.j.status); return; } }
+    if (dev && await ownerAllow()) { settle(await check()); return; }
+    lockView('ask'); return; }
+  if (st === 'badkey') { lockView('ask'); return; }
   if (st === 'clock') { lockView('clock'); return; }
   lockView(had ? 'expired' : 'offline', LOCK.days);
 }
@@ -364,6 +376,32 @@ async function reportPlace() {
     const ts = Date.now(); await api('/api/where', { v: 2, id: dev.id, ts, loc, sig: await sign(`bergari-where|${dev.id}|${ts}|${loc.lat}|${loc.lon}|${loc.acc}`) });
   } catch (e) {}
 }
+let reasked = false, ownerTried = 0;
+async function sendRequest(name, withPlace) {
+  const loc = withPlace ? await whereNow() : null, ts = Date.now(), info = await devInfo();
+  return api('/api/request', { v: 2, id: dev.id, pub: dev.pub, epub: dev.epub, name, ts, sig: await sign(`bergari-request|${dev.id}|${ts}|${name}|${dev.epub}`), info, fp: fpOf(info), loc });
+}
+// 9 Dec: the OWNER's own browser. Where the Admin page of this site is signed in (it keeps its sign-in in this browser), the viewer
+// registers this browser and allows it with that sign-in — no name box, no waiting. Nobody else has that sign-in, so a link passed on
+// to another person still opens only the request screen.
+const adminTok = () => store.get('bergari.admin.t') || '';
+const ownerName = () => { const ua = navigator.userAgent || '', b = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'browser'; return tidy(`Admin · ${b} · ${famOf(ua)}`, 40); };
+async function ownerAllow() {
+  const tok = adminTok(); if (!tok || Date.now() - ownerTried < 4000 || store.get('bergari.viewer.ownerBad') === tok) return false; ownerTried = Date.now();
+  try {
+    // is the sign-in still good? (asked with a phone number that cannot exist: 401 = no, anything else = yes) — nothing is made or sent
+    // for a sign-in that is out of date, and it is not tried a second time
+    const post = body => fetch(LOCK.api + '/admin/set', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify(body), cache: 'no-store' });
+    const probe = await post({ id: '0'.repeat(32), status: 'allowed' }); if (probe.status === 401) { store.set('bergari.viewer.ownerBad', tok); return false; } if (probe.status === 429 || probe.status >= 500) return false;
+    if (!dev) dev = await makeDev(ownerName());
+    const q = await sendRequest(dev.name || ownerName(), false); if (q.s !== 200 || q.j.status === 'blocked') return false;
+    if (q.j.status === 'allowed') return true;
+    return (await post({ id: dev.id, status: 'allowed' })).status === 200;
+  } catch (e) { return false; }
+}
+// the owner signs in to Admin in another tab and comes back: the waiting / asking screen opens by itself
+const ownerBack = async () => { if (document.hidden || $('#lock').hidden || !['ask', 'wait'].includes(lockState) || !adminTok()) return; if (await ownerAllow()) settle(await check()); };
+document.addEventListener('visibilitychange', ownerBack); window.addEventListener('focus', ownerBack); window.addEventListener('pageshow', ownerBack);
 $('#lockForm').addEventListener('submit', async e => {
   e.preventDefault(); if (lockState !== 'ask') return;
   const name = $('#nm').value.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -371,8 +409,7 @@ $('#lockForm').addEventListener('submit', async e => {
   $('#reqBtn').disabled = true; $('#lockMsg').className = ''; $('#lockMsg').textContent = t('st_checking');
   try {
     if (!dev) dev = await makeDev(name);
-    $('#lockMsg').textContent = t('locAsk'); const loc = await whereNow(); $('#lockMsg').textContent = t('st_checking');
-    const ts = Date.now(), info = await devInfo(), r = await api('/api/request', { v: 2, id: dev.id, pub: dev.pub, epub: dev.epub, name, ts, sig: await sign(`bergari-request|${dev.id}|${ts}|${name}|${dev.epub}`), info, fp: fpOf(info), loc });
+    $('#lockMsg').textContent = t('locAsk'); const r = await sendRequest(name, true); $('#lockMsg').textContent = t('st_checking');
     if (r.s === 200) { dev.name = name; await settle(r.j.status === 'allowed' ? await check() : r.j.status); }
     else if (r.s === 429) lockView('ask', t('reqMany'));
     else { if (r.s === 409 || (r.s === 400 && r.j.error !== 'clock')) await wipe(true); lockView(r.j.error === 'clock' ? 'clock' : 'ask', t('reqFail')); }
@@ -381,16 +418,20 @@ $('#lockForm').addEventListener('submit', async e => {
 });
 $('#again').onclick = async () => { const was = lockState; lockView('checking'); const st = await check(); settle(st, was === 'expired'); };
 // while the app is in use it asks again now and then (and when the internet comes back): a phone that was blocked stops here
-async function recheck() { if (!K || !dev) return; if (Date.now() - lastCheck < 60e3) { reportPlace(); return; } const st = await check(); if (st === 'blocked' || st === 'unknown') { await wipe(st === 'unknown'); location.reload(); return; } if (st === 'allowed') reportPlace(); }
+async function recheck() { if (!K || !dev) return; if (Date.now() - lastCheck < 60e3) { reportPlace(); return; } const st = await check(); if (st === 'blocked' || st === 'unknown') { await wipe(false); location.reload(); return; } if (st === 'allowed') reportPlace(); }
 window.addEventListener('online', recheck); document.addEventListener('visibilitychange', () => { if (!document.hidden) recheck(); }); setInterval(recheck, 10 * 60e3);
 (async function boot() {
   if (!window.crypto || !crypto.subtle || !window.indexedDB) { lockView('nocrypto'); return; }
   for (const k of ['bergari.viewer.k', 'bergari.viewer.fails', 'bergari.viewer.until']) store.del(k);                  // left by the password version
   dev = await getDev();
+  // 9 Dec: this browser had keys (mark kept beside them) but they did not come out this time — the browser's store can be busy for a
+  // moment (another tab updating it). Read again before deciding it is a new phone; a new request would orphan the allowed one.
+  for (let i = 0; !dev && store.get('bergari.viewer.has') === '1' && i < 4; i++) { await new Promise(r => setTimeout(r, 350)); dev = await getDev(); }
+  if (dev) store.set('bergari.viewer.has', '1');
   const ok = okInfo(), now = Date.now(), ck = dev ? await getCk() : null;
   // allowed before, still inside its days without internet (and the phone's clock was not turned back): open at once, then ask the server
   if (ck && ok && now < ok.until && now > ok.last - 3600e3) { try { K = await openK(ck); ok.last = Math.max(ok.last, now); store.set('bergari.viewer.ok', JSON.stringify(ok)); enter(); recheck(); return; } catch (e) {} }
-  if (!dev) { lockView('ask'); return; }
+  if (!dev) { if (adminTok()) { lockView('checking'); if (await ownerAllow()) { store.set('bergari.viewer.has', '1'); settle(await check()); return; } } lockView('ask'); return; }
   lockView('checking'); settle(await check(), !!(ck && ok));
 })();
 // "Remove access from this phone": tells the server, forgets everything here; the phone would have to ask again
@@ -986,7 +1027,8 @@ async function fileTap(e) {
   if (model && model.name === rec.name) { const l = filesList().filter(x => x.n !== f.n); l.unshift({ n: f.n, t: Date.now(), s: f.s }); setFiles(l); renderFiles(); }       // the one just opened goes to the top
 }
 $('#recent').addEventListener('click', fileTap); $('#fileList').addEventListener('click', fileTap);
-function enter() { $('#lock').hidden = true; $('#app').hidden = false; refreshUI(); migrateLast(); }
+function enter() { $('#lock').hidden = true; $('#app').hidden = false; refreshUI(); migrateLast();
+  try { if (navigator.storage && navigator.storage.persist && !/Firefox\//.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); } catch (e) {} }
 if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 </script>
 </body>

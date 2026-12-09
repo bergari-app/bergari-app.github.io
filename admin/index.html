@@ -87,6 +87,7 @@ h2 b{color:var(--gold);font-weight:600}
     <span class="sp"></span>
     <button class="pill" id="bNotify" hidden></button>
     <button class="pill" id="bInstall" data-t="install" hidden></button>
+    <a class="pill" id="bViewer" href="../" data-t="openViewer" style="text-decoration:none"></a>
     <div class="lang" id="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></div>
   </header>
   <main>
@@ -115,7 +116,7 @@ const T = {
     iphone: 'Apple does not tell which iPhone', lastLoc: w => `the phone's own location, ${w}`, byNetShort: 'a guess, the phone gave no location', today: 'today', yesterday: 'yesterday', inBrowser: 'in the browser',
     whyCopy: 'Blocked by itself: this phone\'s access was used from a second copy. Allow only if you know why (for example the phone was restored from a backup).', whyDev: n => `Blocked by itself: the access turned up on another device (${n}). Allow only if you know why.`,
     weak: 'The admin password is still the first one. Change it to a longer one below (“Change the admin password”).', updated: s => `updated ${s}`, offline: 'no connection — showing the last list',
-    notifyOn: 'Notifications on', notifyAsk: 'Turn on notifications', notifyNo: 'Notifications are blocked in the browser', install: 'Install on this device', newReq: n => `New access request: ${n}`, newReqs: n => `${n} new access requests`,
+    notifyOn: 'Notifications on', notifyAsk: 'Turn on notifications', notifyNo: 'Notifications are blocked in the browser', install: 'Install on this device', openViewer: 'Open the viewer in this browser', twin: n => `Looks like another browser on a device that is already allowed: «${n}» (same kind of device, same screen, same internet provider or town). You decide.`, newReq: n => `New access request: ${n}`, newReqs: n => `${n} new access requests`,
     chPw: 'Change the admin password', out: 'Sign out on this device', save: 'Save', cancel: 'Cancel', np1: 'New password (10 or more)', np2: 'Once more', npShort: 'At least 10 characters.', npDiff: 'The two do not match.', npDone: 'Saved. Other devices have to enter the new password.',
     ago: { now: 'just now', m: n => `${n} min ago`, h: n => `${n} h ago`, d: n => `${n} d ago` }, grace: d => `A blocked phone stops the next time it has internet, at the latest after ${d} days without it.` },
   ru: { admin: 'Админ', enter: 'Войти', remember: 'Это устройство будет запомнено.', wrong: 'Неверный пароль', wait: 'Слишком много неверных попыток. Подождите 10 минут.', net: 'Нет связи с сервером.', checking: 'Проверка…',
@@ -125,7 +126,7 @@ const T = {
     iphone: 'Apple не сообщает модель iPhone', lastLoc: w => `геопозиция самого телефона, ${w}`, byNetShort: 'догадка, телефон не дал геопозицию', today: 'сегодня', yesterday: 'вчера', inBrowser: 'в браузере',
     whyCopy: 'Заблокирован автоматически: доступ этого телефона использовали со второй копии. Разрешайте, только если знаете причину (например, телефон восстановили из резервной копии).', whyDev: n => `Заблокирован автоматически: доступ появился на другом устройстве (${n}). Разрешайте, только если знаете причину.`,
     weak: 'Пароль админа всё ещё первый. Смените его на более длинный ниже («Сменить пароль админа»).', updated: s => `обновлено ${s}`, offline: 'нет связи — показан последний список',
-    notifyOn: 'Уведомления включены', notifyAsk: 'Включить уведомления', notifyNo: 'Уведомления запрещены в браузере', install: 'Установить на это устройство', newReq: n => `Новый запрос доступа: ${n}`, newReqs: n => `Новых запросов доступа: ${n}`,
+    notifyOn: 'Уведомления включены', notifyAsk: 'Включить уведомления', notifyNo: 'Уведомления запрещены в браузере', install: 'Установить на это устройство', openViewer: 'Открыть просмотрщик в этом браузере', twin: n => `Похоже на другой браузер на уже разрешённом устройстве: «${n}» (тот же тип устройства, тот же экран, тот же интернет-провайдер или город). Решать вам.`, newReq: n => `Новый запрос доступа: ${n}`, newReqs: n => `Новых запросов доступа: ${n}`,
     chPw: 'Сменить пароль админа', out: 'Выйти на этом устройстве', save: 'Сохранить', cancel: 'Отмена', np1: 'Новый пароль (от 10 знаков)', np2: 'Ещё раз', npShort: 'Не меньше 10 знаков.', npDiff: 'Пароли не совпадают.', npDone: 'Сохранено. На других устройствах нужно ввести новый пароль.',
     ago: { now: 'только что', m: n => `${n} мин назад`, h: n => `${n} ч назад`, d: n => `${n} дн назад` }, grace: d => `Заблокированный телефон остановится, как только выйдет в интернет, самое позднее через ${d} дн без него.` }
 };
@@ -186,13 +187,18 @@ function card(d, fresh) {
     : d.status === 'allowed' ? `<button class="no" data-a="blocked" data-id="${id}">${esc(t('block'))}</button>`
     : `<button class="yes" data-a="allowed" data-id="${id}">${esc(t('allow'))}</button><button class="del" data-a="delete" data-id="${id}">${esc(t('del'))}</button>`;
   const seenAt = place(d.seen_city, d.seen_country), why = d.reason === 'copy' ? t('whyCopy') : /^device:/.test(d.reason || '') ? t('whyDev', String(d.reason).slice(7).replace('|', ' ')) : '';
+  // 9 Dec: a request that looks like one more browser on a device that is already allowed (every browser keeps its own keys, so each
+  // asks once): same family / model, same screen, same internet provider as an allowed one. Only a hint — the owner decides.
+  const fam = x => { const ua = (x.info && x.info.ua) || ''; return (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'other') + '|' + ((x.info && x.info.model) || ''); };
+  const net = x => x.seen_net || x.net || '', town = x => x.seen_city || x.city || '', sameNet = (a, b) => (net(a) && net(b) ? net(a) === net(b) : !!town(a) && town(a) === town(b));
+  const twin = d.status === 'pending' && data ? data.devices.find(o => o.status === 'allowed' && o.id !== d.id && fam(o) === fam(d) && o.info && d.info && o.info.scr && o.info.scr === d.info.scr && sameNet(o, d)) : null;
   return `<div class="card${fresh ? ' new' : ''}"><div class="top"><div class="nm">${esc(d.name)}</div><div class="acts">${acts}</div></div><dl>
     <dt>${esc(t('fPhone'))}</dt><dd>${phoneOf(d)}</dd>
     <dt>${esc(t('fSys'))}</dt><dd>${systemOf(d)}</dd>
     <dt>${esc(t('fReg'))}</dt><dd>${esc(when(d.created))}</dd>
     <dt>${esc(t('fWhere'))}</dt><dd>${whereOf(d)}</dd>
     ${d.status === 'pending' ? '' : `<dt>${esc(t('fLast'))}</dt><dd>${esc(when(d.seen))} <small>(${esc(ago(d.seen))})</small>${lastOf(d, seenAt)}</dd>`}
-    <dt>${esc(t('fNote'))}</dt><dd><input class="note" data-note="${id}" maxlength="80" value="${esc(d.note || '')}" placeholder="${esc(t('notePh'))}"></dd></dl>${why ? `<p class="why">${esc(why)}</p>` : ''}</div>`;
+    <dt>${esc(t('fNote'))}</dt><dd><input class="note" data-note="${id}" maxlength="80" value="${esc(d.note || '')}" placeholder="${esc(t('notePh'))}"></dd></dl>${why ? `<p class="why">${esc(why)}</p>` : ''}${twin ? `<p class="why">${esc(t('twin', twin.name))}</p>` : ''}</div>`;
 }
 const asked = new Set();
 async function fillIn() {              // the town for a place, the shop name for a model code: looked up by the server, once per phone
