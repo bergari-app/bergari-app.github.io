@@ -55,6 +55,15 @@ h2 b{color:var(--gold);font-weight:600}
 .acts .yes{background:var(--gold);border-color:var(--gold);color:#1a1611;font-weight:600}
 .acts .no{color:var(--bad);border-color:#6b3a33}
 .acts .del{color:var(--mut)}
+.card .more{display:flex;gap:18px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.card .more button{background:none;border:0;color:var(--mut);font-size:14px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.card .more button[data-sure]{color:var(--bad)}
+.card .rep{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#3a3222;color:var(--gold);font-size:12px;font-weight:500;vertical-align:middle}
+.card input.rn{width:100%;height:42px;border-radius:10px;border:1px solid var(--gold);background:#14110d;color:inherit;font-size:18px;padding:0 12px}
+#reps{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#2b2619;border:1px solid #4a3f25}
+#reps p{margin:0 0 8px;font-size:14.5px}#reps ul{margin:6px 0 10px;padding-left:18px;font-size:14px}#reps li{margin:3px 0}
+#reps button{height:40px;border-radius:10px;border:1px solid var(--line);padding:0 14px;font-size:14.5px;margin-right:8px;background:none;color:inherit}
+#reps button.go{background:var(--gold);border-color:var(--gold);color:#1a1611;font-weight:600}
 #warn{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#3a2f1c;color:#f0d9a8;font-size:14.5px}
 .tag{display:inline-block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--mut);vertical-align:2px}
 .empty{color:var(--mut);font-size:14.5px;padding:6px 2px}
@@ -92,6 +101,7 @@ h2 b{color:var(--gold);font-weight:600}
   </header>
   <main>
     <p id="warn" hidden data-t="weak"></p>
+    <div id="repsAt"></div>
     <h2><span data-t="hWait"></span> <b id="nWait"></b></h2><div id="lWait"></div>
     <h2><span data-t="hOk"></span> <b id="nOk"></b></h2><div id="lOk"></div>
     <h2><span data-t="hNo"></span> <b id="nNo"></b></h2><div id="lNo"></div>
@@ -116,7 +126,9 @@ const T = {
     iphone: 'Apple does not tell which iPhone', lastLoc: w => `the phone's own location, ${w}`, byNetShort: 'a guess, the phone gave no location', today: 'today', yesterday: 'yesterday', inBrowser: 'in the browser',
     whyCopy: 'Blocked by itself: this phone\'s access was used from a second copy. Allow only if you know why (for example the phone was restored from a backup).', whyDev: n => `Blocked by itself: the access turned up on another device (${n}). Allow only if you know why.`,
     weak: 'The admin password is still the first one. Change it to a longer one below (“Change the admin password”).', updated: s => `updated ${s}`, offline: 'no connection — showing the last list',
-    notifyOn: 'Notifications on', notifyAsk: 'Turn on notifications', notifyNo: 'Notifications are blocked in the browser', install: 'Install on this device', openViewer: 'Open the viewer in this browser', twin: n => `Looks like another browser on a device that is already allowed: «${n}» (same kind of device, same screen, same internet provider or town). You decide.`, newReq: n => `New access request: ${n}`, newReqs: n => `${n} new access requests`,
+    notifyOn: 'Notifications on', notifyAsk: 'Turn on notifications', notifyNo: 'Notifications are blocked in the browser', install: 'Install on this device', rename: 'Rename', save: 'Save', repTag: n => `this name is on ${n} cards`,
+    repHead: n => `${n} ${n === 1 ? 'name is' : 'names are'} on more than one card — the same person probably asked from several browsers.`, repShow: 'Remove the repeats…', repKeep: 'stays', repGo: n => `Delete ${n} ${n === 1 ? 'card' : 'cards'}`, repNo: 'Cancel',
+    repNote: 'Of each name the card used last stays. Blocked cards are never touched. A deleted browser that is opened again simply asks again.', lastUsed: 'last used', never: 'never used', openViewer: 'Open the viewer in this browser', twin: n => `Looks like another browser on a device that is already allowed: «${n}» (same kind of device, same screen, same internet provider or town). You decide.`, newReq: n => `New access request: ${n}`, newReqs: n => `${n} new access requests`,
     chPw: 'Change the admin password', out: 'Sign out on this device', save: 'Save', cancel: 'Cancel', np1: 'New password (10 or more)', np2: 'Once more', npShort: 'At least 10 characters.', npDiff: 'The two do not match.', npDone: 'Saved. Other devices have to enter the new password.',
     ago: { now: 'just now', m: n => `${n} min ago`, h: n => `${n} h ago`, d: n => `${n} d ago` }, grace: d => `A blocked phone stops the next time it has internet, at the latest after ${d} days without it.` },
   ru: { admin: 'Админ', enter: 'Войти', remember: 'Это устройство будет запомнено.', wrong: 'Неверный пароль', wait: 'Слишком много неверных попыток. Подождите 10 минут.', net: 'Нет связи с сервером.', checking: 'Проверка…',
@@ -126,7 +138,9 @@ const T = {
     iphone: 'Apple не сообщает модель iPhone', lastLoc: w => `геопозиция самого телефона, ${w}`, byNetShort: 'догадка, телефон не дал геопозицию', today: 'сегодня', yesterday: 'вчера', inBrowser: 'в браузере',
     whyCopy: 'Заблокирован автоматически: доступ этого телефона использовали со второй копии. Разрешайте, только если знаете причину (например, телефон восстановили из резервной копии).', whyDev: n => `Заблокирован автоматически: доступ появился на другом устройстве (${n}). Разрешайте, только если знаете причину.`,
     weak: 'Пароль админа всё ещё первый. Смените его на более длинный ниже («Сменить пароль админа»).', updated: s => `обновлено ${s}`, offline: 'нет связи — показан последний список',
-    notifyOn: 'Уведомления включены', notifyAsk: 'Включить уведомления', notifyNo: 'Уведомления запрещены в браузере', install: 'Установить на это устройство', openViewer: 'Открыть просмотрщик в этом браузере', twin: n => `Похоже на другой браузер на уже разрешённом устройстве: «${n}» (тот же тип устройства, тот же экран, тот же интернет-провайдер или город). Решать вам.`, newReq: n => `Новый запрос доступа: ${n}`, newReqs: n => `Новых запросов доступа: ${n}`,
+    notifyOn: 'Уведомления включены', notifyAsk: 'Включить уведомления', notifyNo: 'Уведомления запрещены в браузере', install: 'Установить на это устройство', rename: 'Переименовать', save: 'Сохранить', repTag: n => `это имя на ${n} карточках`,
+    repHead: n => `Имён, которые есть больше чем на одной карточке: ${n}. Скорее всего, один человек просил доступ из разных браузеров.`, repShow: 'Убрать повторы…', repKeep: 'остаётся', repGo: n => `Удалить карточек: ${n}`, repNo: 'Отмена',
+    repNote: 'От каждого имени остаётся карточка, которой пользовались последней. Заблокированные не трогаются. Удалённый браузер, если его снова откроют, просто попросит доступ ещё раз.', lastUsed: 'последний раз', never: 'не использовался', openViewer: 'Открыть просмотрщик в этом браузере', twin: n => `Похоже на другой браузер на уже разрешённом устройстве: «${n}» (тот же тип устройства, тот же экран, тот же интернет-провайдер или город). Решать вам.`, newReq: n => `Новый запрос доступа: ${n}`, newReqs: n => `Новых запросов доступа: ${n}`,
     chPw: 'Сменить пароль админа', out: 'Выйти на этом устройстве', save: 'Сохранить', cancel: 'Отмена', np1: 'Новый пароль (от 10 знаков)', np2: 'Ещё раз', npShort: 'Не меньше 10 знаков.', npDiff: 'Пароли не совпадают.', npDone: 'Сохранено. На других устройствах нужно ввести новый пароль.',
     ago: { now: 'только что', m: n => `${n} мин назад`, h: n => `${n} ч назад`, d: n => `${n} дн назад` }, grace: d => `Заблокированный телефон остановится, как только выйдет в интернет, самое позднее через ${d} дн без него.` }
 };
@@ -182,23 +196,39 @@ function lastOf(d, seenAt) {
     return `<br><b>${esc(d.last_place || d.last_lat + ', ' + d.last_lon)}</b> · ${map} <small>· ${esc(t('lastLoc', when(d.last_at)))}</small>`; }
   return seenAt ? `<br><small>${esc(t('net'))}: ${esc(seenAt)} — ${esc(t('byNetShort'))}</small>` : '';
 }
+// 9 Dec: names that are on more than one card (blocked cards aside): the same person asked from several browsers
+let editing = null, repOpen = false;
+const nameKey = n => String(n || '').toLowerCase().replace(/\s+/g, ' ').trim();
+function repeats() { const m = new Map(); for (const d of (data ? data.devices : [])) { if (d.status === 'blocked') continue; const k = nameKey(d.name); if (!m.has(k)) m.set(k, []); m.get(k).push(d); } return m; }
+// of each repeated name: the card used last stays (an allowed one before a waiting one), the others go
+function repPlan() { const keep = [], drop = []; for (const g of repeats().values()) { if (g.length < 2) continue; const rank = d => (d.status === 'allowed' ? 1e15 : 0) + (d.seen || d.created || 0), s = g.slice().sort((a, b) => rank(b) - rank(a)); keep.push(s[0]); drop.push(...s.slice(1)); } return { keep, drop }; }
+function repBox() {
+  const { keep, drop } = repPlan(); if (!drop.length) { repOpen = false; return ''; }
+  const line = d => `${esc(d.name)} — ${esc(systemOf(d).replace(/<[^>]+>/g, ''))} — ${esc(d.status === 'pending' ? t('hWait').toLowerCase() : d.seen ? t('lastUsed') + ' ' + when(d.seen) : t('never'))}`;
+  if (!repOpen) return `<div id="reps"><p>${esc(t('repHead', keep.length))}</p><button data-r="show">${esc(t('repShow'))}</button></div>`;
+  return `<div id="reps"><p>${esc(t('repHead', keep.length))}</p><ul>${keep.map(k => `<li><b>${esc(t('repKeep'))}:</b> ${line(k)}</li>` + drop.filter(d => nameKey(d.name) === nameKey(k.name)).map(d => `<li>${esc(t('del'))}: ${line(d)}</li>`).join('')).join('')}</ul><p class="note">${esc(t('repNote'))}</p><button class="go" data-r="go">${esc(t('repGo', drop.length))}</button><button data-r="no">${esc(t('repNo'))}</button></div>`;
+}
 function card(d, fresh) {
   const id = esc(d.id), acts = d.status === 'pending' ? `<button class="yes" data-a="allowed" data-id="${id}">${esc(t('allow'))}</button><button class="no" data-a="blocked" data-id="${id}">${esc(t('block'))}</button>`
     : d.status === 'allowed' ? `<button class="no" data-a="blocked" data-id="${id}">${esc(t('block'))}</button>`
-    : `<button class="yes" data-a="allowed" data-id="${id}">${esc(t('allow'))}</button><button class="del" data-a="delete" data-id="${id}">${esc(t('del'))}</button>`;
+    : `<button class="yes" data-a="allowed" data-id="${id}">${esc(t('allow'))}</button>`;
+  // 9 Dec: every card can be renamed and deleted (Delete asks twice); a name that is on several cards says so
+  const nRep = d.status === 'blocked' ? 0 : (repeats().get(nameKey(d.name)) || []).length, tag = nRep > 1 ? `<span class="rep">${esc(t('repTag', nRep))}</span>` : '';
+  const nm = editing === d.id ? `<input class="rn" data-rn="${id}" maxlength="40" value="${esc(d.name)}">` : `${esc(d.name)}${tag}`;
+  const more = `<div class="more">${editing === d.id ? `<button data-a="saveName" data-id="${id}">${esc(t('save'))}</button>` : `<button data-a="rename" data-id="${id}">${esc(t('rename'))}</button>`}<button data-a="delete" data-id="${id}">${esc(t('del'))}</button></div>`;
   const seenAt = place(d.seen_city, d.seen_country), why = d.reason === 'copy' ? t('whyCopy') : /^device:/.test(d.reason || '') ? t('whyDev', String(d.reason).slice(7).replace('|', ' ')) : '';
   // 9 Dec: a request that looks like one more browser on a device that is already allowed (every browser keeps its own keys, so each
   // asks once): same family / model, same screen, same internet provider as an allowed one. Only a hint — the owner decides.
   const fam = x => { const ua = (x.info && x.info.ua) || ''; return (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'other') + '|' + ((x.info && x.info.model) || ''); };
   const net = x => x.seen_net || x.net || '', town = x => x.seen_city || x.city || '', sameNet = (a, b) => (net(a) && net(b) ? net(a) === net(b) : !!town(a) && town(a) === town(b));
   const twin = d.status === 'pending' && data ? data.devices.find(o => o.status === 'allowed' && o.id !== d.id && fam(o) === fam(d) && o.info && d.info && o.info.scr && o.info.scr === d.info.scr && sameNet(o, d)) : null;
-  return `<div class="card${fresh ? ' new' : ''}"><div class="top"><div class="nm">${esc(d.name)}</div><div class="acts">${acts}</div></div><dl>
+  return `<div class="card${fresh ? ' new' : ''}"><div class="top"><div class="nm">${nm}</div><div class="acts">${acts}</div></div><dl>
     <dt>${esc(t('fPhone'))}</dt><dd>${phoneOf(d)}</dd>
     <dt>${esc(t('fSys'))}</dt><dd>${systemOf(d)}</dd>
     <dt>${esc(t('fReg'))}</dt><dd>${esc(when(d.created))}</dd>
     <dt>${esc(t('fWhere'))}</dt><dd>${whereOf(d)}</dd>
     ${d.status === 'pending' ? '' : `<dt>${esc(t('fLast'))}</dt><dd>${esc(when(d.seen))} <small>(${esc(ago(d.seen))})</small>${lastOf(d, seenAt)}</dd>`}
-    <dt>${esc(t('fNote'))}</dt><dd><input class="note" data-note="${id}" maxlength="80" value="${esc(d.note || '')}" placeholder="${esc(t('notePh'))}"></dd></dl>${why ? `<p class="why">${esc(why)}</p>` : ''}${twin ? `<p class="why">${esc(t('twin', twin.name))}</p>` : ''}</div>`;
+    <dt>${esc(t('fNote'))}</dt><dd><input class="note" data-note="${id}" maxlength="80" value="${esc(d.note || '')}" placeholder="${esc(t('notePh'))}"></dd></dl>${why ? `<p class="why">${esc(why)}</p>` : ''}${twin ? `<p class="why">${esc(t('twin', twin.name))}</p>` : ''}${more}</div>`;
 }
 const asked = new Set();
 async function fillIn() {              // the town for a place, the shop name for a model code: looked up by the server, once per phone
@@ -209,10 +239,11 @@ async function fillIn() {              // the town for a place, the shop name fo
 }
 function render() {
   if (!data) return;
-  const typing = document.activeElement && document.activeElement.matches && document.activeElement.matches('input.note') ? document.activeElement.dataset.note : null; if (typing) return;       // do not redraw under the fingers
+  const typing = document.activeElement && document.activeElement.matches && document.activeElement.matches('input.note, input.rn') ? '1' : null; if (typing) return;       // do not redraw under the fingers
   $('#warn').hidden = !data.weak;
   const by = s => data.devices.filter(d => d.status === s), W = by('pending'), O = by('allowed'), N = by('blocked');
   $('#nWait').textContent = W.length || ''; $('#nOk').textContent = O.length || ''; $('#nNo').textContent = N.length || '';
+  $('#repsAt').innerHTML = repBox();
   $('#lWait').innerHTML = W.map(d => card(d, true)).join('') || `<p class="empty">${esc(t('noneWait'))}</p>`;
   $('#lOk').innerHTML = O.map(d => card(d)).join('') || `<p class="empty">${esc(t('none'))}</p>`;
   $('#lNo').innerHTML = (N.map(d => card(d)).join('') || `<p class="empty">${esc(t('none'))}</p>`) + `<p class="note" style="margin-top:8px">${esc(t('grace', data.days || 7))}</p>`;
@@ -243,12 +274,24 @@ $('#loginForm').addEventListener('submit', async e => {
   $('#go').disabled = false;
 });
 document.querySelector('main').addEventListener('click', async e => {
+  const rb = e.target.closest('button[data-r]');
+  if (rb) { const r = rb.dataset.r; if (r === 'show') { repOpen = true; render(); return; } if (r === 'no') { repOpen = false; render(); return; }
+    rb.disabled = true; for (const d of repPlan().drop) { try { await call('/admin/delete', { id: d.id }); } catch (x) {} } repOpen = false; await refresh(); return; }
   const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, id = b.dataset.id;
+  if (a === 'rename') { editing = id; render(); const i = document.querySelector('input.rn'); if (i) { i.focus(); i.select(); } return; }
+  if (a === 'saveName') { await saveName(id); return; }
   if (a === 'delete' && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = t('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = t('del'); } }, 3500); return; }
   b.disabled = true; try { await call(a === 'delete' ? '/admin/delete' : '/admin/set', a === 'delete' ? { id } : { id, status: a }); } catch (x) {} await refresh();
 });
 document.querySelector('main').addEventListener('change', async e => { const i = e.target.closest('input.note'); if (!i) return; const d = data && data.devices.find(x => x.id === i.dataset.note); if (d) d.note = i.value.trim(); try { await call('/admin/note', { id: i.dataset.note, note: i.value }); } catch (x) {} });
-document.querySelector('main').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('input.note')) e.target.blur(); });
+document.querySelector('main').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('input.note')) e.target.blur();
+  if (e.target.matches && e.target.matches('input.rn')) { if (e.key === 'Enter') { e.preventDefault(); saveName(e.target.dataset.rn); } else if (e.key === 'Escape') { editing = null; e.target.blur(); render(); } } });
+async function saveName(id) {
+  const i = document.querySelector('input.rn'), name = i ? i.value.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) : '', d = data && data.devices.find(x => x.id === id);
+  if (!d || name.length < 2) { if (i) i.focus(); return; }
+  if (name !== d.name) { try { const r = await call('/admin/rename', { id, name }); if (r.s === 200) d.name = name; } catch (x) {} }
+  editing = null; if (i) i.blur(); render(); refresh();
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 // notifications: while this page is open it notices new requests itself; switched on, the server also signals this device when the page is closed
 const pushable = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
