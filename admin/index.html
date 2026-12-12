@@ -14,7 +14,7 @@
 :root{--ink:#1f1b17;--ink2:#2a251f;--ink3:#342d25;--line:#463d33;--gold:#c9a96a;--txt:#f1ebe0;--mut:#a89b88;--ok:#7fbf7a;--bad:#e07a6a;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--ink);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-button,input{font:inherit;color:inherit}
+button,input,textarea{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
@@ -74,6 +74,32 @@ h2 b{color:var(--gold);font-weight:600}
 #pwBox{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;display:flex;flex-direction:column;gap:10px;max-width:360px}
 #pwBox input{height:46px;border-radius:10px;border:1px solid var(--line);background:#16130f;padding:0 12px}
 #pwBox .row{display:flex;gap:8px}#pwBox .row button{flex:1;height:44px;border-radius:10px;border:1px solid var(--line)}
+.jbox{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;margin-bottom:12px}
+.jbox .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.jbox .nm{font-size:17px;font-weight:600;overflow-wrap:anywhere;flex:1;min-width:140px}
+.jbox .more{display:flex;gap:18px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.jbox .more button{background:none;border:0;color:var(--mut);font-size:14px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.jbox .more button[data-sure]{color:var(--bad)}
+.st{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;vertical-align:middle;margin-left:8px;letter-spacing:.02em}
+.st.pending{background:#3a3222;color:var(--gold)}.st.working{background:#1f3a2a;color:var(--ok)}.st.done{background:#2f2b26;color:var(--mut)}
+.job .nt{white-space:pre-wrap;font-size:14.5px;margin:4px 0 0;overflow-wrap:anywhere}
+.job .fl{color:var(--mut);font-size:13.5px;margin:6px 0 0;overflow-wrap:anywhere}
+.job .tg{margin:8px 0 0;padding:0;list-style:none;font-size:14.5px}.job .tg li{padding:2px 0}.job .tg .w{color:var(--ok)}
+h2 .pill{text-transform:none;letter-spacing:0;margin-left:12px;font-weight:500;color:var(--gold);border-color:var(--gold)}
+#jobForm input[type=text],#jobForm textarea{display:block;width:100%;border-radius:10px;border:1px solid var(--line);background:#16130f;padding:10px 12px;font:inherit;font-size:15px;color:inherit;margin-bottom:8px}
+#jobForm textarea{resize:vertical;min-height:72px}
+.jf-file{display:flex;align-items:center;gap:8px;margin-top:6px}
+.jf-file input{flex:1;min-width:0;height:38px;border-radius:8px;border:1px solid var(--line);background:#16130f;padding:0 10px;font-size:14.5px}
+.jf-file small{color:var(--mut);white-space:nowrap;font-size:12.5px}
+.jf-file button{width:34px;height:34px;color:var(--mut);font-size:20px;flex:none}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.who label{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;cursor:pointer}
+.who input{width:20px;height:20px;accent-color:var(--gold)}
+.lbl{color:var(--mut);font-size:13px;margin:12px 0 4px}
+.btnline{display:flex;gap:8px;flex-wrap:wrap}
+.btnline button{height:44px;border-radius:10px;border:1px solid var(--line);padding:0 16px;font-size:14.5px}
+.btnline .yes{background:var(--gold);border-color:var(--gold);color:#1a1611;font-weight:600}.btnline button:disabled{opacity:.55}
+#jfMsg{margin-top:8px;min-height:18px}
 @media (max-width:560px){.card .top{flex-direction:column;align-items:stretch}.acts button{flex:1}.card dl{grid-template-columns:1fr;gap:0 0}.card dt{margin-top:7px;font-size:12.5px}}
 </style>
 </head>
@@ -103,6 +129,16 @@ h2 b{color:var(--gold);font-weight:600}
     <p id="warn" hidden data-t="weak"></p>
     <div id="repsAt"></div>
     <h2><span data-t="hWait"></span> <b id="nWait"></b></h2><div id="lWait"></div>
+    <h2><span data-t="hWork"></span> <b id="nWork"></b><button class="pill" id="bNewJob" data-t="newJob"></button></h2>
+    <div class="jbox" id="jobForm" hidden>
+      <input type="text" id="jfTitle" maxlength="80"><input type="text" id="jfAddr" maxlength="200"><textarea id="jfNote" maxlength="1500" rows="3"></textarea>
+      <div class="btnline"><button id="jfAdd" data-t="addFiles"></button></div><input id="jfFiles" type="file" multiple accept=".b3d,image/*" hidden>
+      <div id="jfList"></div>
+      <p class="lbl" data-t="whoGets"></p><div class="who" id="jfWho"></div>
+      <div class="btnline"><button id="jfSend" class="yes" data-t="sendJob"></button><button id="jfNo" data-t="cancel"></button></div>
+      <p class="note" id="jfMsg"></p>
+    </div>
+    <div id="lJobs"></div>
     <h2><span data-t="hOk"></span> <b id="nOk"></b></h2><div id="lOk"></div>
     <h2><span data-t="hNo"></span> <b id="nNo"></b></h2><div id="lNo"></div>
     <div class="menu"><button id="bPw" data-t="chPw"></button><button id="bOut" data-t="out"></button></div>
@@ -130,6 +166,12 @@ const T = {
     repHead: n => `${n} ${n === 1 ? 'name is' : 'names are'} on more than one card — the same person probably asked from several browsers.`, repShow: 'Remove the repeats…', repKeep: 'stays', repGo: n => `Delete ${n} ${n === 1 ? 'card' : 'cards'}`, repNo: 'Cancel',
     repNote: 'Of each name the card used last stays. Blocked cards are never touched. A deleted browser that is opened again simply asks again.', lastUsed: 'last used', never: 'never used', openViewer: 'Open the viewer in this browser', twin: n => `Looks like another browser on a device that is already allowed: «${n}» (same kind of device, same screen, same internet provider or town). You decide.`, newReq: n => `New access request: ${n}`, newReqs: n => `${n} new access requests`,
     chPw: 'Change the admin password', out: 'Sign out on this device', save: 'Save', cancel: 'Cancel', np1: 'New password (10 or more)', np2: 'Once more', npShort: 'At least 10 characters.', npDiff: 'The two do not match.', npDone: 'Saved. Other devices have to enter the new password.',
+    hWork: 'Work', newJob: '+ New work', jTitle: 'Name of the work (for example: Smith, wardrobe)', jAddr: 'Address (optional)', jNote: 'Note for the installers (optional)', addFiles: 'Add files (.b3d, photos)',
+    whoGets: 'Send to', everyone: 'Everyone', sendJob: 'Send', noDevs: 'No allowed devices yet.', kPhoto: 'photo', kModel: 'wardrobe file', tooBig: n => `${n}: too big (over 40 MB)`, badFile: n => `${n}: only .b3d files and photos can be sent`,
+    needTitle: 'Give the work a name.', needWho: 'Tick who gets it.', sending: (a, b) => `Sending… ${a} of ${b}`, sendFail: 'Could not send. Check the connection and press Send again.',
+    s_pending: 'Pending', s_working: 'In work', s_done: 'Done', tWorking: w => `working since ${w}`, tDone: 'worked on it', tGot: 'has the files, not started', tNotYet: 'has not received it yet',
+    filesN: n => `Files (${n})`, sentAt: w => `sent ${w}`, renewedN: n => `sent back to work ${n}×`, doneBy: (n, w) => `Done by ${n}, ${w}`, renew: 'Send back to work', noJobs: 'No work sent yet.',
+    fWork: 'Work', noWorkNow: 'nothing in work', waitingN: n => `${n} waiting`, sendWork: 'Send work', keep30: 'Done work is kept 30 days, then it is removed here and on the devices.',
     ago: { now: 'just now', m: n => `${n} min ago`, h: n => `${n} h ago`, d: n => `${n} d ago` }, grace: d => `A blocked phone stops the next time it has internet, at the latest after ${d} days without it.` },
   ru: { admin: 'Админ', enter: 'Войти', remember: 'Это устройство будет запомнено.', wrong: 'Неверный пароль', wait: 'Слишком много неверных попыток. Подождите 10 минут.', net: 'Нет связи с сервером.', checking: 'Проверка…',
     hWait: 'Ждут вашего решения', hOk: 'Работают', hNo: 'Заблокированы', allow: 'Разрешить', block: 'Блок', del: 'Удалить', sure: 'Ещё раз', none: 'Никого.', noneWait: 'Новых запросов нет.',
@@ -142,6 +184,12 @@ const T = {
     repHead: n => `Имён, которые есть больше чем на одной карточке: ${n}. Скорее всего, один человек просил доступ из разных браузеров.`, repShow: 'Убрать повторы…', repKeep: 'остаётся', repGo: n => `Удалить карточек: ${n}`, repNo: 'Отмена',
     repNote: 'От каждого имени остаётся карточка, которой пользовались последней. Заблокированные не трогаются. Удалённый браузер, если его снова откроют, просто попросит доступ ещё раз.', lastUsed: 'последний раз', never: 'не использовался', openViewer: 'Открыть просмотрщик в этом браузере', twin: n => `Похоже на другой браузер на уже разрешённом устройстве: «${n}» (тот же тип устройства, тот же экран, тот же интернет-провайдер или город). Решать вам.`, newReq: n => `Новый запрос доступа: ${n}`, newReqs: n => `Новых запросов доступа: ${n}`,
     chPw: 'Сменить пароль админа', out: 'Выйти на этом устройстве', save: 'Сохранить', cancel: 'Отмена', np1: 'Новый пароль (от 10 знаков)', np2: 'Ещё раз', npShort: 'Не меньше 10 знаков.', npDiff: 'Пароли не совпадают.', npDone: 'Сохранено. На других устройствах нужно ввести новый пароль.',
+    hWork: 'Работа', newJob: '+ Новая работа', jTitle: 'Название работы (например: Иванов, шкаф)', jAddr: 'Адрес (необязательно)', jNote: 'Заметка для монтажников (необязательно)', addFiles: 'Добавить файлы (.b3d, фото)',
+    whoGets: 'Кому отправить', everyone: 'Всем', sendJob: 'Отправить', noDevs: 'Пока нет разрешённых устройств.', kPhoto: 'фото', kModel: 'файл шкафа', tooBig: n => `${n}: слишком большой (больше 40 МБ)`, badFile: n => `${n}: отправлять можно только файлы .b3d и фото`,
+    needTitle: 'Дайте работе название.', needWho: 'Отметьте, кому отправить.', sending: (a, b) => `Отправка… ${a} из ${b}`, sendFail: 'Не удалось отправить. Проверьте связь и нажмите «Отправить» ещё раз.',
+    s_pending: 'Ожидает', s_working: 'В работе', s_done: 'Готово', tWorking: w => `работает с ${w}`, tDone: 'работал над ней', tGot: 'файлы получил, не начал', tNotYet: 'ещё не получил',
+    filesN: n => `Файлы (${n})`, sentAt: w => `отправлено ${w}`, renewedN: n => `возвращали в работу: ${n}`, doneBy: (n, w) => `Готово: ${n}, ${w}`, renew: 'Вернуть в работу', noJobs: 'Работ пока не отправляли.',
+    fWork: 'Работа', noWorkNow: 'сейчас не в работе', waitingN: n => `ожидает: ${n}`, sendWork: 'Отправить работу', keep30: 'Готовые работы хранятся 30 дней, потом удаляются здесь и на устройствах.',
     ago: { now: 'только что', m: n => `${n} мин назад`, h: n => `${n} ч назад`, d: n => `${n} дн назад` }, grace: d => `Заблокированный телефон остановится, как только выйдет в интернет, самое позднее через ${d} дн без него.` }
 };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
@@ -215,7 +263,10 @@ function card(d, fresh) {
   // 9 Dec: every card can be renamed and deleted (Delete asks twice); a name that is on several cards says so
   const nRep = d.status === 'blocked' ? 0 : (repeats().get(nameKey(d.name)) || []).length, tag = nRep > 1 ? `<span class="rep">${esc(t('repTag', nRep))}</span>` : '';
   const nm = editing === d.id ? `<input class="rn" data-rn="${id}" maxlength="40" value="${esc(d.name)}">` : `${esc(d.name)}${tag}`;
-  const more = `<div class="more">${editing === d.id ? `<button data-a="saveName" data-id="${id}">${esc(t('save'))}</button>` : `<button data-a="rename" data-id="${id}">${esc(t('rename'))}</button>`}<button data-a="delete" data-id="${id}">${esc(t('del'))}</button></div>`;
+  // 12 Dec: what this device is working on now (and how many jobs wait on it); "Send work" opens the form with it ticked
+  const mine = d.status === 'allowed' ? (jobs || []).filter(j => j.status !== 'done' && j.targets.some(x => x.dev === d.id)) : [], inWork = mine.filter(j => j.targets.some(x => x.dev === d.id && x.state === 'working'));
+  const workDd = d.status === 'allowed' ? `<dt>${esc(t('fWork'))}</dt><dd>${inWork.length ? inWork.map(j => `<b>${esc(j.title)}</b> <small>(${esc(t('tWorking', when(j.targets.find(x => x.dev === d.id).started)))})</small>`).join(', ') : esc(t('noWorkNow'))}${mine.length - inWork.length ? ` <small>· ${esc(t('waitingN', mine.length - inWork.length))}</small>` : ''}</dd>` : '';
+  const more = `<div class="more">${d.status === 'allowed' ? `<button data-a="sendWork" data-id="${id}">${esc(t('sendWork'))}</button>` : ''}${editing === d.id ? `<button data-a="saveName" data-id="${id}">${esc(t('save'))}</button>` : `<button data-a="rename" data-id="${id}">${esc(t('rename'))}</button>`}<button data-a="delete" data-id="${id}">${esc(t('del'))}</button></div>`;
   const seenAt = place(d.seen_city, d.seen_country), why = d.reason === 'copy' ? t('whyCopy') : /^device:/.test(d.reason || '') ? t('whyDev', String(d.reason).slice(7).replace('|', ' ')) : '';
   // 9 Dec: a request that looks like one more browser on a device that is already allowed (every browser keeps its own keys, so each
   // asks once): same family / model, same screen, same internet provider as an allowed one. Only a hint — the owner decides.
@@ -228,7 +279,7 @@ function card(d, fresh) {
     <dt>${esc(t('fReg'))}</dt><dd>${esc(when(d.created))}</dd>
     <dt>${esc(t('fWhere'))}</dt><dd>${whereOf(d)}</dd>
     ${d.status === 'pending' ? '' : `<dt>${esc(t('fLast'))}</dt><dd>${esc(when(d.seen))} <small>(${esc(ago(d.seen))})</small>${lastOf(d, seenAt)}</dd>`}
-    <dt>${esc(t('fNote'))}</dt><dd><input class="note" data-note="${id}" maxlength="80" value="${esc(d.note || '')}" placeholder="${esc(t('notePh'))}"></dd></dl>${why ? `<p class="why">${esc(why)}</p>` : ''}${twin ? `<p class="why">${esc(t('twin', twin.name))}</p>` : ''}${more}</div>`;
+    ${workDd}<dt>${esc(t('fNote'))}</dt><dd><input class="note" data-note="${id}" maxlength="80" value="${esc(d.note || '')}" placeholder="${esc(t('notePh'))}"></dd></dl>${why ? `<p class="why">${esc(why)}</p>` : ''}${twin ? `<p class="why">${esc(t('twin', twin.name))}</p>` : ''}${more}</div>`;
 }
 const asked = new Set();
 async function fillIn() {              // the town for a place, the shop name for a model code: looked up by the server, once per phone
@@ -237,6 +288,79 @@ async function fillIn() {              // the town for a place, the shop name fo
     try { const r = await call('/admin/enrich', { id: d.id }); if (r.s === 200 && (r.j.place || r.j.last_place || r.j.model_name)) { d.place = r.j.place || d.place; d.last_place = r.j.last_place || d.last_place; d.model_name = r.j.model_name || d.model_name; got = true; } } catch (e) {} }
   if (got) render();
 }
+// ---------------------------------------------------------------- WORK (12 Dec): jobs sent to phones and tablets
+// A job = a name, an address, a note and files (wardrobe .b3d files and photos). Every file is encrypted HERE, in this browser, with a
+// key made for that job; the server keeps only the encrypted parts and gives the key — packed for one device at a time — to the devices
+// that were ticked. Devices press Start and Done; this page shows who is working on what.
+let jobs = null, jobsAt = 0; const jf = { files: [], who: new Set(), busy: false }, PART = 400000;
+const fmtSize = n => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+const okDevs = () => (data ? data.devices.filter(d => d.status === 'allowed') : []);
+function drawJobForm() {
+  $('#jfTitle').placeholder = t('jTitle'); $('#jfAddr').placeholder = t('jAddr'); $('#jfNote').placeholder = t('jNote');
+  $('#jfList').innerHTML = jf.files.map((f, i) => `<div class="jf-file"><input data-fn="${i}" maxlength="70" value="${esc(f.base)}"><small>${esc(f.ext)} · ${esc(t(f.kind === 'photo' ? 'kPhoto' : 'kModel'))} · ${fmtSize(f.data.length)}</small><button data-fx="${i}" aria-label="remove">×</button></div>`).join('');
+  const devs = okDevs(), all = devs.length > 0 && devs.every(d => jf.who.has(d.id));
+  $('#jfWho').innerHTML = devs.length ? `<label><input type="checkbox" data-who="*"${all ? ' checked' : ''}> <b>${esc(t('everyone'))}</b></label>` + devs.map(d => `<label><input type="checkbox" data-who="${esc(d.id)}"${jf.who.has(d.id) ? ' checked' : ''}> ${esc(d.name)}</label>`).join('') : `<p class="empty">${esc(t('noDevs'))}</p>`;
+}
+function openJobForm(pre) { if (jf.busy) return; jf.files = []; jf.who = new Set(pre ? [pre] : []); $('#jfTitle').value = $('#jfAddr').value = $('#jfNote').value = ''; $('#jfMsg').textContent = ''; $('#jobForm').hidden = false; drawJobForm(); try { $('#jobForm').scrollIntoView({ block: 'center' }); $('#jfTitle').focus(); } catch (e) {} }
+async function addJobFiles(list) {
+  $('#jfMsg').textContent = '';
+  for (const f of list) {
+    if (jf.files.length >= 30) break;
+    const m = /^(.*?)(\.[^.]+)?$/.exec(f.name), base = (m[1] || 'file').slice(0, 70), ext = (m[2] || '').toLowerCase();
+    try {
+      if (ext === '.b3d' && f.size > 0) { if (f.size > 40e6) { $('#jfMsg').textContent = t('tooBig', f.name); continue; } jf.files.push({ base, ext, kind: 'model', data: new Uint8Array(await f.arrayBuffer()) }); }
+      else if (/^image\//.test(f.type)) {                         // a photo: made smaller here (longest side 1800 px) so it travels and opens fast
+        const bm = await createImageBitmap(f), k = Math.min(1, 1800 / Math.max(bm.width, bm.height)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(bm.width * k)); cv.height = Math.max(1, Math.round(bm.height * k));
+        cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.82));
+        jf.files.push({ base, ext: '.jpg', kind: 'photo', data: new Uint8Array(await blob.arrayBuffer()) });
+      } else $('#jfMsg').textContent = t('badFile', f.name);
+    } catch (x) { $('#jfMsg').textContent = t('badFile', f.name); }
+  }
+  drawJobForm();
+}
+async function sendJob() {
+  if (jf.busy) return; const title = $('#jfTitle').value.trim(), msg = $('#jfMsg');
+  if (!title) { msg.textContent = t('needTitle'); $('#jfTitle').focus(); return; }
+  if (!jf.who.size) { msg.textContent = t('needWho'); return; }
+  jf.busy = true; $('#jfSend').disabled = true;
+  try {
+    const raw = crypto.getRandomValues(new Uint8Array(32)), key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+    const files = jf.files.map(f => ({ name: (f.base.trim() || 'file') + f.ext, kind: f.kind, size: f.data.length, parts: Math.max(1, Math.ceil(f.data.length / PART)) })), total = files.reduce((a, f) => a + f.parts, 0);
+    msg.textContent = t('sending', 0, total);
+    const r = await call('/admin/jobnew', { title, address: $('#jfAddr').value.trim(), note: $('#jfNote').value.trim(), jk: btoa(String.fromCharCode(...raw)), targets: [...jf.who], files });
+    if (r.s !== 200) throw new Error(r.j.error || r.s);
+    let done = 0;
+    for (let i = 0; i < jf.files.length; i++) for (let p = 0; p < files[i].parts; p++) {
+      const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, jf.files[i].data.subarray(p * PART, (p + 1) * PART))), body = new Uint8Array(12 + ct.length); body.set(iv); body.set(ct, 12);
+      let ok = false; for (let tr = 0; tr < 3 && !ok; tr++) { try { const u = await fetch(`${API}/admin/jobpart?job=${r.j.id}&file=${i}&part=${p}`, { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/octet-stream' }, body, cache: 'no-store' }); ok = u.status === 200; } catch (x) {} }
+      if (!ok) throw new Error('part');
+      msg.textContent = t('sending', ++done, total);
+    }
+    const sd = await call('/admin/jobsend', { id: r.j.id }); if (sd.s !== 200) throw new Error(sd.j.error || sd.s);
+    $('#jobForm').hidden = true; jf.files = []; jf.busy = false; $('#jfSend').disabled = false; jobsAt = 0; await refresh(); return;
+  } catch (x) { msg.textContent = t('sendFail'); }
+  jf.busy = false; $('#jfSend').disabled = false;
+}
+function jobCard(j) {
+  const tg = j.targets.map(x => `<li><b>${esc(x.name || '?')}</b> — ${x.state === 'working' ? `<span class="w">${esc(t('tWorking', when(x.started)))}</span>` : x.state === 'done' ? esc(t('tDone')) : x.got ? esc(t('tGot')) : esc(t('tNotYet'))}</li>`).join('');
+  return `<div class="jbox job"><div class="top"><div class="nm">${esc(j.title)}<span class="st ${esc(j.status)}">${esc(t('s_' + j.status))}</span></div></div>${j.address ? `<p class="nt">${esc(j.address)}</p>` : ''}${j.note ? `<p class="nt">${esc(j.note)}</p>` : ''}
+    ${j.files.length ? `<p class="fl">${esc(t('filesN', j.files.length))}: ${j.files.map(f => esc(f.name)).join(', ')}</p>` : ''}<p class="fl">${esc(t('sentAt', when(j.created)))}${j.renewed ? ' · ' + esc(t('renewedN', j.renewed)) : ''}</p>
+    ${j.status === 'done' ? `<p class="fl">${esc(t('doneBy', j.done_by || '?', when(j.done_at)))}</p>` : ''}<ul class="tg">${tg}</ul>
+    <div class="more">${j.status === 'done' ? `<button data-j="renew" data-id="${esc(j.id)}">${esc(t('renew'))}</button>` : ''}<button data-j="del" data-id="${esc(j.id)}">${esc(t('del'))}</button></div></div>`;
+}
+function renderJobs() {
+  const rank = j => (j.status === 'working' ? 0 : j.status === 'pending' ? 1 : 2), list = (jobs || []).slice().sort((a, b) => rank(a) - rank(b) || b.created - a.created);
+  $('#nWork').textContent = list.filter(j => j.status !== 'done').length || '';
+  $('#lJobs').innerHTML = (list.map(jobCard).join('') || `<p class="empty">${esc(t('noJobs'))}</p>`) + (list.some(j => j.status === 'done') ? `<p class="note" style="margin-top:8px">${esc(t('keep30'))}</p>` : '');
+}
+$('#bNewJob').onclick = () => openJobForm();
+$('#jfAdd').onclick = () => $('#jfFiles').click();
+$('#jfFiles').addEventListener('change', async e => { const l = [...e.target.files]; e.target.value = ''; await addJobFiles(l); });
+$('#jfList').addEventListener('input', e => { const i = e.target.closest('input[data-fn]'); if (i && jf.files[+i.dataset.fn]) jf.files[+i.dataset.fn].base = i.value; });
+$('#jfList').addEventListener('click', e => { const b = e.target.closest('button[data-fx]'); if (b) { jf.files.splice(+b.dataset.fx, 1); drawJobForm(); } });
+$('#jfWho').addEventListener('change', e => { const c = e.target.closest('input[data-who]'); if (!c) return; if (c.dataset.who === '*') { jf.who = new Set(c.checked ? okDevs().map(d => d.id) : []); } else if (c.checked) jf.who.add(c.dataset.who); else jf.who.delete(c.dataset.who); drawJobForm(); });
+$('#jfSend').onclick = sendJob;
+$('#jfNo').onclick = () => { if (!jf.busy) { $('#jobForm').hidden = true; jf.files = []; } };
 function render() {
   if (!data) return;
   const typing = document.activeElement && document.activeElement.matches && document.activeElement.matches('input.note, input.rn') ? '1' : null; if (typing) return;       // do not redraw under the fingers
@@ -245,6 +369,7 @@ function render() {
   $('#nWait').textContent = W.length || ''; $('#nOk').textContent = O.length || ''; $('#nNo').textContent = N.length || '';
   $('#repsAt').innerHTML = repBox();
   $('#lWait').innerHTML = W.map(d => card(d, true)).join('') || `<p class="empty">${esc(t('noneWait'))}</p>`;
+  renderJobs();
   $('#lOk').innerHTML = O.map(d => card(d)).join('') || `<p class="empty">${esc(t('none'))}</p>`;
   $('#lNo').innerHTML = (N.map(d => card(d)).join('') || `<p class="empty">${esc(t('none'))}</p>`) + `<p class="note" style="margin-top:8px">${esc(t('grace', data.days || 7))}</p>`;
   document.title = (W.length ? `(${W.length}) ` : '') + 'BERGARI Admin';
@@ -257,6 +382,7 @@ async function refresh() {
   if (r.s === 401) { signOut(); return; }
   if (r.s !== 200) { status(false); return; }
   data = r.j; lastOk = Date.now();
+  if (Date.now() - jobsAt > 25e3) { try { const jr = await call('/admin/jobs'); if (jr.s === 200) { jobs = jr.j.jobs || []; jobsAt = Date.now(); } } catch (e) {} }      // the jobs: every half a minute, and at once after anything done here
   // a request that was not there a moment ago: tell the owner (a system notification when the page is in the background)
   const pend = data.devices.filter(d => d.status === 'pending'), fresh = known ? pend.filter(d => !known.has(d.id)) : [];
   known = new Set(pend.map(d => d.id));
@@ -277,11 +403,16 @@ document.querySelector('main').addEventListener('click', async e => {
   const rb = e.target.closest('button[data-r]');
   if (rb) { const r = rb.dataset.r; if (r === 'show') { repOpen = true; render(); return; } if (r === 'no') { repOpen = false; render(); return; }
     rb.disabled = true; for (const d of repPlan().drop) { try { await call('/admin/delete', { id: d.id }); } catch (x) {} } repOpen = false; await refresh(); return; }
+  const jb = e.target.closest('button[data-j]');                       // a job: send back to work, or delete (asks twice)
+  if (jb && !jb.disabled) { const a = jb.dataset.j, id = jb.dataset.id;
+    if (a === 'del' && !jb.dataset.sure) { jb.dataset.sure = '1'; jb.textContent = t('sure'); setTimeout(() => { if (jb.isConnected) { delete jb.dataset.sure; jb.textContent = t('del'); } }, 3500); return; }
+    jb.disabled = true; try { await call(a === 'del' ? '/admin/jobdel' : '/admin/jobrenew', { id }); } catch (x) {} jobsAt = 0; await refresh(); return; }
   const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, id = b.dataset.id;
+  if (a === 'sendWork') { openJobForm(id); return; }
   if (a === 'rename') { editing = id; render(); const i = document.querySelector('input.rn'); if (i) { i.focus(); i.select(); } return; }
   if (a === 'saveName') { await saveName(id); return; }
   if (a === 'delete' && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = t('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = t('del'); } }, 3500); return; }
-  b.disabled = true; try { await call(a === 'delete' ? '/admin/delete' : '/admin/set', a === 'delete' ? { id } : { id, status: a }); } catch (x) {} await refresh();
+  b.disabled = true; try { await call(a === 'delete' ? '/admin/delete' : '/admin/set', a === 'delete' ? { id } : { id, status: a }); } catch (x) {} jobsAt = 0; await refresh();
 });
 document.querySelector('main').addEventListener('change', async e => { const i = e.target.closest('input.note'); if (!i) return; const d = data && data.devices.find(x => x.id === i.dataset.note); if (d) d.note = i.value.trim(); try { await call('/admin/note', { id: i.dataset.note, note: i.value }); } catch (x) {} });
 document.querySelector('main').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('input.note')) e.target.blur();
@@ -328,7 +459,7 @@ $('#bOut').onclick = signOut;
 function applyLang() {
   document.documentElement.lang = lang; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  $('#np1').placeholder = t('np1'); $('#np2').placeholder = t('np2'); render(); if (data) status(true); syncNotify();
+  $('#np1').placeholder = t('np1'); $('#np2').placeholder = t('np2'); if (!$('#jobForm').hidden) drawJobForm(); render(); if (data) status(true); syncNotify();
 }
 $('#lang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; store.set('bergari.admin.lang', lang); applyLang(); });
 applyLang();

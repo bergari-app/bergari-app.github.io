@@ -84,6 +84,34 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .frow .rm{width:44px;height:44px;flex:none;font-size:20px;color:var(--mut)}
 .fnote{font-size:12.5px;color:var(--mut);margin:8px 0 6px}
 #busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(223,227,230,.82);color:#2c2620;font-weight:600}
+#bWork{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--txt);font-size:13.5px}
+#bWork svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#bWork.has{border-color:var(--gold);color:var(--gold)}
+#bWork i{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#1a1611;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+@media (max-width:430px){#bWork span{display:none}#bWork{padding:0 9px}}
+#workSheet{height:88vh;max-height:88vh}
+#workTabs button span{color:var(--gold);font-weight:600}
+#workList{padding-top:12px}
+.wjob{background:#352e26;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 auto 12px;max-width:760px}
+.wjob h3{margin:0;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.wjob p{margin:6px 0 0;font-size:14.5px;overflow-wrap:anywhere;white-space:pre-wrap}
+.wjob p.m{color:var(--mut);font-size:13px}
+.wjob p.who{color:#8fcf8a}
+.wfiles{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.wfiles button{display:flex;align-items:center;gap:10px;text-align:left;min-height:52px;padding:4px 12px 4px 4px;border-radius:10px;border:1px solid var(--line);background:var(--ink2);font-size:14.5px}
+.wfiles button b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
+.wfiles button small{color:var(--mut);font-size:12px;flex:none}
+.wfiles button small.ok{color:#8fcf8a}
+.wfiles img,.wfiles .ic{width:44px;height:44px;border-radius:7px;flex:none;object-fit:cover;background:#1f1b17;display:flex;align-items:center;justify-content:center}
+.wfiles .ic svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wjob .acts button{height:50px;font-size:15.5px}
+.wjob .acts button.sure{background:#8fcf8a;border-color:#8fcf8a;color:#10210f;font-weight:600}
+#workBig{background:var(--ink);color:var(--gold)}
+#photo{position:fixed;inset:0;z-index:70;background:#0d0b09;overflow:auto;-webkit-overflow-scrolling:touch}
+#photo img{display:block;width:100%;height:100%;object-fit:contain}
+#photo.zoom img{width:auto;height:auto;max-width:none;object-fit:none}
+#photo .x{position:fixed;right:8px;top:calc(8px + var(--sat));width:48px;height:48px;font-size:26px;color:#fff;background:rgba(0,0,0,.55);border-radius:24px}
+#photo p{position:fixed;left:0;right:64px;top:calc(20px + var(--sat));margin:0;padding:0 14px;color:#fff;font-size:14px;text-shadow:0 1px 3px #000;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toast{position:absolute;left:12px;right:12px;top:12px;padding:10px 14px;border-radius:10px;background:rgba(31,27,23,.94);color:#fff;font-size:14px}
 #op{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--ink2);border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
 #op input{flex:1;accent-color:var(--gold);height:30px}
@@ -97,11 +125,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #bar button:disabled{opacity:.35}
 </style>
 <div id="app" hidden>
-  <div id="top"><b>BERGARI</b><span id="fname"></span></div>
+  <div id="top"><b>BERGARI</b><span id="fname"></span><button id="bWork" hidden><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM9 5.5H5.5V20h13V5.5H15M9 11.5h6M9 15.5h4"/></svg><span data-t="work"></span><i id="workN" hidden></i></button></div>
   <div id="view">
     <div id="labels"></div>
     <div id="empty">
       <p data-t="emptyHint"></p>
+      <button class="primary" id="workBig" hidden></button>
       <button class="primary" id="openBig" data-t="openFile"></button>
       <div id="recent" hidden></div>
       <button class="ghost inst" data-t="install" hidden></button>
@@ -173,6 +202,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <div class="list" id="fileList"></div>
   <div class="acts"><button class="g" id="fOpen" data-t="openOther"></button></div>
 </div>
+<div class="sheet" id="workSheet" hidden>
+  <div class="grab"></div><button class="x" id="workX" aria-label="Close">×</button>
+  <h2 data-t="work"></h2>
+  <div class="tabs" id="workTabs"></div>
+  <div class="list" id="workList"></div>
+  <p class="fnote" id="workNote"></p>
+</div>
+<div id="photo" hidden><img alt=""><p></p><button class="x" aria-label="Close">×</button></div>
 <div class="sheet" id="partsSheet" hidden>
   <div class="grab"></div><button class="x" id="partsX" aria-label="Close">×</button>
   <h2 data-t="parts"></h2>
@@ -203,6 +240,10 @@ const T = {
     sure: 'Tap again to remove access', enter: 'Enter', lockNote: '', wrong: 'Wrong password', wait: s => `Too many tries — wait ${s} s`, checking: 'Checking…', noCrypto: 'Open this page over https in a modern browser.',
     emptyHint: 'Open the .b3d file of the wardrobe from this phone.', openFile: 'Open .b3d file', files: 'Files', onDevice: 'On this device', openOther: 'Open another file', kept: 'The last 10 files stay on this device and open without internet.', gone: 'That file is no longer on this device. Open it again from the phone.', noKeep: 'Could not keep this file on the device (no free space or private mode).', rmFile: 'Remove from this device', mb: 'MB', reading: 'Reading the file…', open: 'Open', xray: 'X-ray', sizes: 'Sizes', parts: 'Parts', reset: 'Reset', back: 'Back', opacity: 'How see-through',
     text: 'Text', note: 'Text note', letters: 'Letter height',
+    work: 'Work', workBig: n => `Work · ${n}`, w_pending: 'Pending', w_working: 'In work', w_done: 'Done', wNone_pending: 'No new work.', wNone_working: 'Nothing in work right now.', wNone_done: 'No finished work yet. Finished work is kept 30 days.',
+    wStart: 'Start working', wJoin: 'Take it too', wStop: 'Put back', wDone: 'Done', wSure: 'Tap again — done', wYou: 'you', wWho: n => `In work: ${n}`, wSent: w => `received ${w}`, wAgain: 'sent back to work', wDoneBy: (n, w) => `Done by ${n}, ${w}`,
+    wOffline: 'No connection — showing the last list. What you press is kept and sent when the internet is back.', wQueued: 'Saved on this device. It goes to the office when the internet is back.', wNew: n => `New work: ${n}`, wNewN: n => `New work: ${n} jobs`,
+    wLoading: 'Loading the file…', wNoFile: 'This file is not on the device yet and there is no connection. Connect to the internet and tap again.', wOnDev: 'on the device', wMarked: 'Marked as done',
     hide: 'Hide', only: 'Only this', showAll: 'Show all', fold: 'Make the sheet smaller or bigger', lockDevice: 'Remove access from this phone', tParts: n => `Boards and parts (${n})`, tFits: n => `Fittings (${n})`, cFront: 'Doors and fronts', cBack: 'Back panels', cFit: 'Fittings', cRoom: 'Room', cOther: 'Profiles and rails',
     size: 'Size', number: 'No.', material: 'Material', code: 'Code', fits: 'Fittings on it', length: 'Length', section: 'Section', fitting: 'Fitting', count: 'In this wardrobe', mm: 'mm', pcs: 'pcs',
     notB3d: 'This is not a Bazis .b3d file.', failed: 'Could not read this file.', skipped: n => `${n} unusual parts could not be drawn.`, loaded: (p, f) => `${p} parts, ${f} fittings`, W: 'W', H: 'H', D: 'D' },
@@ -224,6 +265,10 @@ const T = {
     sure: 'Нажмите ещё раз, чтобы убрать доступ', enter: 'Войти', lockNote: '', wrong: 'Неверный пароль', wait: s => `Слишком много попыток — подождите ${s} с`, checking: 'Проверка…', noCrypto: 'Откройте страницу по https в современном браузере.',
     emptyHint: 'Откройте файл шкафа .b3d с этого телефона.', openFile: 'Открыть файл .b3d', files: 'Файлы', onDevice: 'На этом устройстве', openOther: 'Открыть другой файл', kept: 'Последние 10 файлов хранятся на этом устройстве и открываются без интернета.', gone: 'Этого файла больше нет на устройстве. Откройте его заново с телефона.', noKeep: 'Не удалось сохранить файл на устройстве (нет места или приватный режим).', rmFile: 'Убрать с устройства', mb: 'МБ', reading: 'Читаю файл…', open: 'Открыть', xray: 'Прозрачно', sizes: 'Размеры', parts: 'Детали', reset: 'Сброс', back: 'Назад', opacity: 'Прозрачность',
     text: 'Текст', note: 'Надпись', letters: 'Высота букв',
+    work: 'Работа', workBig: n => `Работа · ${n}`, w_pending: 'Ожидает', w_working: 'В работе', w_done: 'Готово', wNone_pending: 'Новых работ нет.', wNone_working: 'Сейчас в работе ничего нет.', wNone_done: 'Готовых работ пока нет. Готовые хранятся 30 дней.',
+    wStart: 'Начать работу', wJoin: 'Взять тоже', wStop: 'Отложить', wDone: 'Готово', wSure: 'Нажмите ещё раз — готово', wYou: 'вы', wWho: n => `В работе: ${n}`, wSent: w => `получено ${w}`, wAgain: 'вернули в работу', wDoneBy: (n, w) => `Готово: ${n}, ${w}`,
+    wOffline: 'Нет связи — показан последний список. Нажатия сохранятся и уйдут, когда появится интернет.', wQueued: 'Сохранено на устройстве. Уйдёт в офис, когда появится интернет.', wNew: n => `Новая работа: ${n}`, wNewN: n => `Новых работ: ${n}`,
+    wLoading: 'Загружаю файл…', wNoFile: 'Файл ещё не загружен, а связи нет. Подключитесь к интернету и нажмите ещё раз.', wOnDev: 'на устройстве', wMarked: 'Отмечено: готово',
     hide: 'Скрыть', only: 'Только эту', showAll: 'Показать все', fold: 'Свернуть или развернуть карточку', lockDevice: 'Убрать доступ с этого телефона', tParts: n => `Детали (${n})`, tFits: n => `Фурнитура (${n})`, cFront: 'Двери и фасады', cBack: 'Задние стенки', cFit: 'Фурнитура', cRoom: 'Комната', cOther: 'Профили и штанги',
     size: 'Размер', number: '№', material: 'Материал', code: 'Код', fits: 'Фурнитура на детали', length: 'Длина', section: 'Сечение', fitting: 'Фурнитура', count: 'В этом шкафу', mm: 'мм', pcs: 'шт',
     notB3d: 'Это не файл Базис .b3d.', failed: 'Не удалось прочитать этот файл.', skipped: n => `${n} нестандартных деталей не удалось нарисовать.`, loaded: (p, f) => `деталей: ${p}, фурнитуры: ${f}`, W: 'Ш', H: 'В', D: 'Г' }
@@ -268,6 +313,7 @@ function applyLang() {
   syncInstall();
   if (window.__lockRedraw) window.__lockRedraw();
   if (window.__refreshUI) window.__refreshUI();
+  if (window.__workRedraw) window.__workRedraw();
 }
 $('#lang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; store.set('bergari.viewer.lang', lang); applyLang(); });
 applyLang();
@@ -277,7 +323,7 @@ applyLang();
 // server holds. A phone asks for access once (a name is typed); the owner allows or blocks it in his admin page. An allowed phone is
 // given the key and keeps it in a form the browser will not hand out again. It may then work without internet for LOCK.days days;
 // whenever it has internet it asks again, and a phone that was blocked loses the key and the kept files.
-const LOCK = {"iv":"JiydyMjrgDbYWn2V","ct":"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","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
+const LOCK = {"iv":"7DJQ4TtuGg9pmLEj","ct":"ZTOjZARA8sjETYzdQy+ApyDQ9hvmsa/34l8VnXAq4nCWtV9EOXa+H7TyutrJuD0fDq4rk3kMoIxSTar/5p/6NYhSZw+OPspPMu5an2pejo07uN6oktlPrWJVhiKnjxlu7V5x6mRRtgOMYUX1dakmKgr0aYrNE+C4Rzy01rtm7K3SDhyz2qNt2r2IqUPy+nFRAB/qT7YXsgKt9TrtcUAHpmE+/jcsFCZW2Gv8L2dIUdNbFM8ifzgjIlOk2ozkCSHQMdu4uG9oGjWwbekhmjHJO8rVe+xYNDH6WUNQtcj9Bgl0Vv1M6i1R1f19zaSkVZZq23jbQSnjLqgVZKWRoM4+ZzfO4rop9uBMBO7QiGD05TThrXVlwZqwWxgYE9FBDrdXpdhH8ZG/u0exrVFfNHAgFgMPAPGwpRdCqIBv79pG90Z5iwGXuz/zml5KX1LooUCg+Jyu6eWUjnCMvh66TppKlMqobQkf9zLPFRk73cu68wVttIQX663L4Tt4b4iEhD6DHAPPNUl1cnnLDOTx9ZjE2JUeLwts4u9XDG0OqzAN1QtoLePu5JT9NY98g+21rcNKYfhxZvOVFG7awJQIckBumtposliMBuOJK7+effgC7dalJa5/ttmiTbOJ9wumMA23/36nQdohP4JFETy+MAuvJXBzVinp5nUkq6Jcg3MRvFK6lc9uJPhR8d6FBvqIjxhm3ilezd1Hpi6QPM6GG2Hj8MRJUNGH3x4INzyK42CqRwzm3T52hPZFykUlT4HQfu95tR+phxyeKO4BiGSe6LWS1Q1Hwh7OYmDDY1GZ0a2sHc5KQXEIzdDxLf+DJn8N0rduoFPI4PKAMxRRztXlC6WFGcPpA5Ja4MlyBQcqUvsp/YVIgPhbLHZJeiS3+Avlm7UAM0cbuJ1N5dkrXvV5y/xdL1RKa1qBa7Tt2eRXDGThrHd/34vsOpQkOV6+vPbIvd/0t9dijBHiIuYunWUOrtGe3mQ0nE3VpqFnj3hIXROfjd5jCybk7CrHz59P4FYPVmFafOYLv9/Zvgb0NqaFh2yMgldaitBh7av/bbtnbngz+HYbFYNIyp2NvSRENplKiJaTziGz+GxrCuMwuQ1abv72NHG/8KBymPG11ksxXhUe+CLVXAJL6+cJae8OYH3XGCZzlxVpkxRLPG6U+Lui1PuqmzzSwyv4t/Ce2Uc9yEJJabRLLmQTdAzs2H4vJIaeEByit70XaxtvQBxUMSe2kDglcCm4wQn0EnqauS32m+3ZFlQuiDuZ4vAgMTRWAlnVmkR4vLCCQGZYzYVgCvGINHaoGRaO8Q2uswvqZjEJ309wNKc1rHvTM6tAe6yeDyy4FRS8dPQReKp6OEB8WLNgb9OCNWB8UtyBP+fPcgBGEDlktwU62UeDBagQHRazs7p6u2bA67fy5xH07j0OnjtmSUevUwmozY9ElQkWZ4FbOQmxA+nIStYPvUSrdV2haS0YdGQs1HIQbDFhi8PykNDtOZMFOGVVdtMY4e7MqazayvVJ9oh55UleLk4Oo+IWK0Lei5y29QFOnyizPLCfcNYpioccSWUPeHIENgkZ202ogplgou+4I4hK9kECzrPEuyiyeLvfGOzVhmDwnjZuFYIOTLJg4uyOI9EUuJG2mDj39KuTjlW+HXi4bR7+lBguR5IjFIAI243WM2LNtHHxBzJ1IrZydm2Nb4taLBzc7jEnhOwxl0V2mvrmXbdNWRo7pvwYPoxpoCkzrw6JR0GteY9OQ6jQWvsCzL8xWyXYkrdAlUfw6M+MLsFYSPw+orIK2tG3pUJ3Pa2Gup6VBzRIr8w02SA4JYT634xOyQjEX3Q5GLFnrMNb3FTuJaZlrjYhvoycl/1yq9wvy6sRj0ri7sKk7OORnaD9rpIeOwje2PB7D4YroChA33vkq02tgduvA9qhzKTt98m8tq7UXnRLAgNhOYi3sqNAzITz+NhgiI7NinXw0DaZRG1uvt4YfjsTlhy6U8HLSZO+Rv6if7dmgPS5W0+WjcKMQnhgDCjhpNLRuIJxqXkiNKlqujryYmBNzPWnTnEkIUMxC7LGYuuwWddfJHLPkejblXGcGC+Nj8MpFVqJNCAmoGud7ORWXMdt2/Yj6d9ZQDDeGWwmTho7e7Q1cuitgl03BurL3uafWORtT99CIHKBFdeE3i11bzV+Aswsn4rAt7YaFXBfNv24Rc1EDqQQyCJm+zXx6cW4YPWcnJwNHP2jsAybl7SJLeYL7HiBxHd1kkLkriO403UkUOCKjs3waUOB2p02dowuKAMGI10S7uV43x4h/Ta8cOR+8BYBZMWJumE/Tycg5BfWNzVk7Opu4uyGONcv3/ClO1o5tefXo4zAIdv2JqJ4ndYF7FF6JzicYvlvMVavtV/QqIzI2FuutvC99gEnO9cBcmNLyTiCCXzrz0ZTfc/TmD4LW7iz1lQKBRN4M86d4cFtpngrCr/RPnnT7KddGMt89Xg0jRXCkT3RtXGweaXjUULzDQwQHrDZF+rxioOcdKIgLcqYG5kg+ufKKC0HiWRl3QLI33ZI+G5I1kQjAXACTgPb5rC3+lG3zXEGkXNpX5vlwpRF6BN6Nwd4F/wXr2nby9HQMQfz+wVWyTWfPn77K1EGgSUtWZXFPGpN/KTrDE8rBqayWr3e2oMBtHBCSDBRQ6wu8l9hp51s798GUwsZqK46d7MTBvvaoNjOx94NJk8qbX+mI0M30j8WsH1k","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64e = u => btoa(String.fromCharCode(...u));
 let K = null, dev = null, pollT = null, lockState = null, lockExtra = null, lastCheck = 0;
 const okInfo = () => { try { return JSON.parse(store.get('bergari.viewer.ok') || 'null'); } catch (e) { return null; } };
@@ -959,7 +1005,7 @@ function undo() { const h = history.pop(); if (!h || !model) return; model.parts
   state.offKinds = new Set(h.off); Object.assign(state.cats, h.cats); state.only = h.only; state.sel = null; $('#info').hidden = true; applyVis(); refreshUI(); syncUndo(); }
 // ---------------------------------------------------------------- sheets
 function toast(text, ms) { const el = $('#toast'); el.hidden = !text; el.textContent = text || ''; clearTimeout(toast.t); if (text && ms) toast.t = setTimeout(() => { el.hidden = true; }, ms); }
-function closeSheets() { $('#info').hidden = true; $('#partsSheet').hidden = true; $('#filesSheet').hidden = true; }
+function closeSheets() { $('#info').hidden = true; $('#partsSheet').hidden = true; $('#filesSheet').hidden = true; $('#workSheet').hidden = true; }
 function openInfo() {
   if (!model || !state.sel) return; $('#partsSheet').hidden = true;
   const kv = []; let title, mini;
@@ -1030,7 +1076,7 @@ $('#bSize').onclick = () => { state.sizes = !state.sizes; applyVis(); };
 $('#bText').onclick = () => { if (!model || !model.notes.length) return; snap();
   if (model.notes.every(noteShown)) state.cats.note = false; else { state.cats.note = true; for (const n of model.notes) n.hidden = false; }
   if (state.sel && state.sel.note != null) { state.sel = null; $('#info').hidden = true; } applyVis(); };
-$('#bParts').onclick = () => { const s = $('#partsSheet'); $('#info').hidden = true; $('#filesSheet').hidden = true; s.hidden = !s.hidden; if (!s.hidden) refreshUI(); };
+$('#bParts').onclick = () => { const s = $('#partsSheet'); $('#info').hidden = true; $('#filesSheet').hidden = true; $('#workSheet').hidden = true; s.hidden = !s.hidden; if (!s.hidden) refreshUI(); };
 $('#bHome').onclick = resetAll; $('#bUndo').onclick = undo;
 $('#infoX').onclick = () => { $('#info').hidden = true; state.sel = null; applyVis(); }; $('#partsX').onclick = () => { $('#partsSheet').hidden = true; };
 $('#iHide').onclick = () => { if (!state.sel) return; snap(); if (state.sel.note != null) model.notes[state.sel.note].hidden = true; else if (state.sel.part != null) model.parts[state.sel.part].hidden = true; else model.fits[state.sel.fit].hidden = true; state.sel = null; $('#info').hidden = true; applyVis(); };
@@ -1084,7 +1130,130 @@ async function fileTap(e) {
   if (model && model.name === rec.name) { const l = filesList().filter(x => x.n !== f.n); l.unshift({ n: f.n, t: Date.now(), s: f.s }); setFiles(l); renderFiles(); }       // the one just opened goes to the top
 }
 $('#recent').addEventListener('click', fileTap); $('#fileList').addEventListener('click', fileTap);
-function enter() { $('#lock').hidden = true; $('#app').hidden = false; refreshUI(); migrateLast();
+// ---------------------------------------------------------------- WORK (12 Dec): jobs sent from the office
+// The office sends a job — a name, an address, a note, wardrobe files and photos — to chosen devices. Here it sits in one of three lists:
+// Pending, In work, Done. Start / Done are remembered on the device and told to the server as soon as there is internet. The files are
+// fetched once, opened with a key the server packs for this device only, and kept with the other kept files (Block removes them all).
+const work = { jobs: [], acts: [], tab: null, have: new Set(), keys: new Map(), prog: {}, thumbs: new Map(), err: false, started: false, pulling: false, chain: Promise.resolve(), synced: 0 };
+const fGet = async k => { try { const db = await idb(); return await new Promise(res => { const r = db.transaction('f').objectStore('f').get(k); r.onsuccess = () => res(r.result == null ? null : r.result); r.onerror = () => res(null); }); } catch (e) { return null; } };
+const fPut = async (k, v) => { try { const db = await idb(), tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put(v, k); await txDone(tx); return true; } catch (e) { return false; } };
+const fKeys = async () => { try { const db = await idb(); return await new Promise(res => { const r = db.transaction('f').objectStore('f').getAllKeys(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); }); } catch (e) { return []; } };
+const fDel = async keys => { if (!keys.length) return; try { const db = await idb(), tx = db.transaction('f', 'readwrite'); for (const k of keys) tx.objectStore('f').delete(k); await txDone(tx); } catch (e) {} };
+const jfKey = (id, i) => `job:${id}:${i}`;
+const workSave = () => fPut('work', { jobs: work.jobs, acts: work.acts });
+// the server's list plus what was pressed here and has not reached the server yet
+function workView() {
+  const list = work.jobs.map(j => Object.assign({}, j, { targets: (j.targets || []).map(x => Object.assign({}, x)) }));
+  for (const a of work.acts) { const j = list.find(x => x.id === a.job); if (!j || j.status === 'done') continue;
+    if (a.a === 'start') j.mine = 'working'; else if (a.a === 'stop') j.mine = '';
+    else if (a.a === 'done' && j.mine === 'working') { j.mine = 'done'; j.status = 'done'; j.done_at = a.at; j.done_by = (dev && dev.name) || ''; continue; }
+    if (a.a === 'start' || a.a === 'stop') j.status = j.mine === 'working' || j.targets.some(x => !x.me && x.state === 'working') ? 'working' : 'pending'; }
+  return list;
+}
+function workBadge() { const n = workView().filter(j => j.status !== 'done').length, b = $('#bWork'); b.hidden = false; b.classList.toggle('has', n > 0); $('#workN').hidden = !n; $('#workN').textContent = n; const big = $('#workBig'); big.hidden = !n; big.textContent = n ? t('workBig', n) : ''; }
+const wWhen = ms => { const d = new Date(ms), loc = lang === 'ru' ? 'ru-RU' : 'en-GB'; return d.toLocaleDateString(loc, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }); };
+const wSize = n => (n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', lang === 'ru' ? ',' : '.') + ' ' + t('mb') : Math.max(1, Math.round(n / 1024)) + ' KB');
+const W_IC = { model: '<span class="ic"><svg viewBox="0 0 24 24"><path d="M5 3.5h14v17H5zM12 3.5v17M9.5 11v2.5M14.5 11v2.5"/></svg></span>', photo: '<span class="ic"><svg viewBox="0 0 24 24"><path d="M3.5 6h17v12.5h-17zM3.5 15l4.5-4 4 3.5 3-2.5 5.5 4.5"/><circle cx="9" cy="9.5" r="1.2"/></svg></span>' };
+function workCard(j) {
+  const mine = j.mine === 'working', names = [...(mine ? [t('wYou')] : []), ...j.targets.filter(x => !x.me && x.state === 'working').map(x => x.name || '?')];
+  const files = j.files.map((f, i) => { const k = jfKey(j.id, i), have = work.have.has(k), pr = work.prog[k], th = work.thumbs.get(k);
+    return `<button data-wf="${i}">${f.kind === 'photo' && th ? `<img src="${th}" alt="">` : W_IC[f.kind === 'photo' ? 'photo' : 'model']}<b>${esc(f.name)}</b><small class="${have && pr == null ? 'ok' : ''}">${pr != null ? pr + ' %' : have ? '✓ ' + esc(t('wOnDev')) : esc(wSize(f.size))}</small></button>`; }).join('');
+  const acts = j.status === 'pending' ? `<button class="g" data-wa="start">${esc(t('wStart'))}</button>` : j.status !== 'working' ? '' : mine ? `<button data-wa="stop">${esc(t('wStop'))}</button><button class="g" data-wa="done">${esc(t('wDone'))}</button>` : `<button class="g" data-wa="start">${esc(t('wJoin'))}</button>`;
+  return `<div class="wjob" data-job="${esc(j.id)}"><h3>${esc(j.title)}</h3>${j.address ? `<p>${esc(j.address)}</p>` : ''}${j.note ? `<p>${esc(j.note)}</p>` : ''}${j.status === 'working' && names.length ? `<p class="who">${esc(t('wWho', names.join(', ')))}</p>` : ''}
+    <p class="m">${j.status === 'done' ? esc(t('wDoneBy', j.done_by || '?', wWhen(j.done_at))) : esc(t('wSent', wWhen(j.created))) + (j.renewed ? ' · ' + esc(t('wAgain')) : '')}</p>${files ? `<div class="wfiles">${files}</div>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+}
+function workRender() {
+  workBadge(); if ($('#workSheet').hidden) return;
+  const list = workView(), by = s => list.filter(j => j.status === s);
+  if (!work.tab) work.tab = by('working').some(j => j.mine === 'working') ? 'working' : by('pending').length ? 'pending' : by('working').length ? 'working' : 'pending';
+  $('#workTabs').innerHTML = ['pending', 'working', 'done'].map(s => `<button data-wt="${s}" class="${work.tab === s ? 'on' : ''}">${esc(t('w_' + s))} <span>${by(s).length || ''}</span></button>`).join('');
+  const keep = $('#workList').scrollTop, cur = by(work.tab).sort((a, b) => (work.tab === 'done' ? (b.done_at || 0) - (a.done_at || 0) : b.created - a.created));
+  $('#workList').innerHTML = cur.map(workCard).join('') || `<p class="fnote">${esc(t('wNone_' + work.tab))}</p>`; $('#workList').scrollTop = keep;
+  $('#workNote').textContent = work.err ? t('wOffline') : work.acts.some(a => a.a !== 'got') ? t('wQueued') : '';
+  workThumbs(cur);
+}
+window.__workRedraw = () => { if (work.started) workRender(); };
+let workSoonT = null; const workSoon = () => { if (!workSoonT) workSoonT = setTimeout(() => { workSoonT = null; workRender(); }, 200); };
+// small pictures for the photos that are already on the device
+async function workThumbs(list) { let got = false;
+  for (const j of list) for (let i = 0; i < j.files.length; i++) { const k = jfKey(j.id, i); if (j.files[i].kind !== 'photo' || !work.have.has(k) || work.thumbs.has(k)) continue;
+    const rec = await fGet(k); if (rec && rec.data) { work.thumbs.set(k, URL.createObjectURL(new Blob([rec.data], { type: 'image/jpeg' }))); got = true; } }
+  if (got) workSoon();
+}
+async function jobKeyOf(w) { const spk = await crypto.subtle.importKey('raw', b64d(w.epk), EH, false, []), kek = await crypto.subtle.deriveKey({ name: 'ECDH', public: spk }, dev.epriv, { name: 'AES-GCM', length: 256 }, false, ['unwrapKey']);
+  return crypto.subtle.unwrapKey('raw', b64d(w.ct), kek, { name: 'AES-GCM', iv: b64d(w.iv) }, 'AES-GCM', false, ['decrypt']); }
+// one talk with the server: tells what was pressed here, brings the current list (and, for the jobs in need, their keys). One at a time.
+const workSync = ids => { const run = () => workSyncNow(ids); work.chain = work.chain.then(run, run); return work.chain; };
+async function workSyncNow(needIds) {
+  if (!K || !dev || !dev.priv) return false;
+  const sent = work.acts.slice(0, 30), acts = sent.length ? JSON.stringify(sent) : '', want = (needIds || []).slice(0, 3).join(','), ts = Date.now();
+  let r; try { r = await api('/api/jobs', { id: dev.id, ts, need: want, acts, sig: await sign(`bergari-jobs|${dev.id}|${ts}|${want}|${acts}`) }); } catch (e) { work.err = true; workSoon(); return false; }
+  if (r.s !== 200 || r.j.status !== 'allowed' || !Array.isArray(r.j.jobs)) { work.err = true; workSoon(); if (r.s === 200 && r.j.status && r.j.status !== 'allowed') { lastCheck = 0; recheck(); } return false; }
+  const before = new Set(work.jobs.map(j => j.id));
+  work.err = false; work.synced = Date.now(); work.acts = work.acts.filter(a => !sent.includes(a));
+  for (const j of r.j.jobs) { if (j.key) { try { work.keys.set(j.id, await jobKeyOf(j.key)); } catch (e) {} delete j.key; } }
+  work.jobs = r.j.jobs; await workSave();
+  // jobs the office deleted (or that are older than 30 days) leave the device with their files
+  const ids = new Set(work.jobs.map(j => j.id)), gone = (await fKeys()).filter(k => typeof k === 'string' && k.startsWith('job:') && !ids.has(k.split(':')[1]));
+  if (gone.length) { await fDel(gone); for (const k of gone) { work.have.delete(k); const u = work.thumbs.get(k); if (u) { URL.revokeObjectURL(u); work.thumbs.delete(k); } } }
+  for (const k of [...work.keys.keys()]) if (!ids.has(k)) work.keys.delete(k);
+  const fresh = work.jobs.filter(j => !before.has(j.id) && j.status !== 'done');
+  if (fresh.length && $('#workSheet').hidden) toast(fresh.length === 1 ? t('wNew', fresh[0].title) : t('wNewN', fresh.length), 7000);
+  workRender(); workPull(); return true;
+}
+// fetch one file of a job: part by part, each opened with the job's key; the finished file is kept on the device
+async function workPullFile(j, i) {
+  const k = jfKey(j.id, i), f = j.files[i]; if (work.have.has(k)) return true; if (!f || work.prog[k] != null) return false;
+  work.prog[k] = 0; workSoon();
+  try {
+    if (!work.keys.has(j.id)) await workSync([j.id]); const key = work.keys.get(j.id); if (!key) return false;
+    const out = new Uint8Array(f.size); let off = 0;
+    for (let p = 0; p < f.parts; p++) {
+      const ts = Date.now(), r = await fetch(LOCK.api + '/api/jobpart', { method: 'POST', headers: { 'content-type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ id: dev.id, ts, job: j.id, file: i, part: p, sig: await sign(`bergari-jobpart|${dev.id}|${ts}|${j.id}|${i}|${p}`) }) });
+      if (r.status !== 200) return false;
+      const buf = new Uint8Array(await r.arrayBuffer()), pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12) }, key, buf.subarray(12)));
+      if (off + pt.length > out.length) return false; out.set(pt, off); off += pt.length; work.prog[k] = Math.round((p + 1) / f.parts * 100); workSoon();
+    }
+    if (off !== f.size || !(await fPut(k, { name: f.name, kind: f.kind, data: out }))) return false;
+    work.have.add(k); return true;
+  } catch (e) { return false; } finally { delete work.prog[k]; workSoon(); }
+}
+// the files of every job that is not finished come to the device by themselves, so the job opens on site without internet
+async function workPull() {
+  if (work.pulling) return; work.pulling = true;
+  try { for (const j of work.jobs.filter(x => x.status !== 'done')) { let all = true;
+      for (let i = 0; i < j.files.length; i++) if (!(await workPullFile(j, i))) all = false;
+      const me = (j.targets || []).find(x => x.me);
+      if (all && me && !me.got && !work.acts.some(a => a.job === j.id && a.a === 'got')) { work.acts.push({ job: j.id, a: 'got', at: Date.now() }); await workSave(); workSync(); } } }
+  finally { work.pulling = false; }
+}
+function workAct(id, a) { work.acts.push({ job: id, a, at: Date.now() }); workSave(); if (a === 'start') work.tab = 'working'; if (a === 'done') { work.tab = 'done'; toast(t('wMarked'), 3000); } workRender(); workSync(); }
+function showPhoto(data, name) { const p = $('#photo'), im = p.querySelector('img'); if (showPhoto.url) URL.revokeObjectURL(showPhoto.url); showPhoto.url = URL.createObjectURL(new Blob([data], { type: 'image/jpeg' })); im.src = showPhoto.url; p.querySelector('p').textContent = name; p.classList.remove('zoom'); p.hidden = false; }
+async function workOpenFile(id, i) {
+  const j = work.jobs.find(x => x.id === id), f = j && j.files[i]; if (!f) return; const k = jfKey(id, i);
+  if (!work.have.has(k)) { toast(t('wLoading')); const ok = await workPullFile(j, i); toast(''); if (!ok) { toast(t('wNoFile'), 6000); return; } }
+  const rec = await fGet(k); if (!rec || !rec.data) { work.have.delete(k); toast(t('wNoFile'), 6000); workRender(); return; }
+  if (f.kind === 'photo') { showPhoto(rec.data, f.name); return; }
+  $('#workSheet').hidden = true; await show(new Uint8Array(rec.data), f.name);
+}
+function workOpen() { const s = $('#workSheet'), was = s.hidden; closeSheets(); s.hidden = !was; if (!s.hidden) { work.tab = null; workRender(); workSync(); } }
+$('#bWork').onclick = workOpen; $('#workBig').onclick = workOpen; $('#workX').onclick = () => { $('#workSheet').hidden = true; };
+$('#workTabs').addEventListener('click', e => { const b = e.target.closest('button[data-wt]'); if (b) { work.tab = b.dataset.wt; $('#workList').scrollTop = 0; workRender(); } });
+$('#workList').addEventListener('click', e => { const card = e.target.closest('.wjob'); if (!card) return; const id = card.dataset.job, fb = e.target.closest('button[data-wf]'), ab = e.target.closest('button[data-wa]');
+  if (fb) { workOpenFile(id, +fb.dataset.wf); return; } if (!ab) return; const a = ab.dataset.wa;
+  if (a === 'done' && !ab.classList.contains('sure')) { ab.classList.add('sure'); ab.textContent = t('wSure'); setTimeout(() => { if (ab.isConnected) { ab.classList.remove('sure'); ab.textContent = t('wDone'); } }, 4000); return; }
+  workAct(id, a); });
+$('#photo').addEventListener('click', e => { const p = $('#photo'); if (e.target.closest('.x')) { p.hidden = true; p.querySelector('img').removeAttribute('src'); if (showPhoto.url) { URL.revokeObjectURL(showPhoto.url); showPhoto.url = null; } return; }
+  const im = p.querySelector('img'), fx = e.clientX / innerWidth, fy = e.clientY / innerHeight; p.classList.toggle('zoom'); if (p.classList.contains('zoom')) { p.scrollLeft = Math.max(0, im.naturalWidth * fx - innerWidth / 2); p.scrollTop = Math.max(0, im.naturalHeight * fy - innerHeight / 2); } });
+async function workStart() {
+  if (work.started) { workRender(); return; } work.started = true;
+  const rec = await fGet('work'); if (rec && Array.isArray(rec.jobs)) { work.jobs = rec.jobs; work.acts = Array.isArray(rec.acts) ? rec.acts : []; }
+  for (const k of await fKeys()) if (typeof k === 'string' && k.startsWith('job:')) work.have.add(k);
+  workRender(); workSync();
+  setInterval(() => { if (!document.hidden && K) workSync(); }, 60e3);
+  window.addEventListener('online', () => workSync()); document.addEventListener('visibilitychange', () => { if (!document.hidden && K && Date.now() - work.synced > 15e3) workSync(); });
+}
+function enter() { $('#lock').hidden = true; $('#app').hidden = false; refreshUI(); migrateLast(); workStart();
   try { if (navigator.storage && navigator.storage.persist && !/Firefox\//.test(navigator.userAgent)) navigator.storage.persist().catch(() => {}); } catch (e) {} }
 if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 </script>
