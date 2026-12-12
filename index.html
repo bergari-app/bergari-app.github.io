@@ -91,6 +91,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;font-size:11px;color:var(--mut);padding:0 1px}
 #bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #bar button.on{color:var(--gold)}
+#bar.n7{grid-template-columns:repeat(7,minmax(0,1fr))}
+#bar.n7 button{font-size:10px}
+@media (max-width:340px){#bar.n7 button{font-size:9px}}
 #bar button:disabled{opacity:.35}
 </style>
 <div id="app" hidden>
@@ -111,6 +114,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <button id="bOpen"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span data-t="open"></span></button>
     <button id="bXray" disabled><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z" stroke-dasharray="3 2.4"/><path d="M12 12v8M4 8l8 4 8-4"/></svg><span data-t="xray"></span></button>
     <button id="bSize" disabled><svg viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span data-t="sizes"></span></button>
+    <button id="bText" hidden><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span data-t="text"></span></button>
     <button id="bParts" disabled><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-t="parts"></span></button>
     <button id="bUndo" disabled><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0,-5)"/></svg><span data-t="back"></span></button>
     <button id="bHome" disabled><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg><span data-t="reset"></span></button>
@@ -198,6 +202,7 @@ const T = {
     nameShort: 'Type your name (at least 2 letters).', reqFail: 'The request could not be sent. Check the internet and try again.', reqMany: 'Too many requests from this network. Try again in an hour.',
     sure: 'Tap again to remove access', enter: 'Enter', lockNote: '', wrong: 'Wrong password', wait: s => `Too many tries — wait ${s} s`, checking: 'Checking…', noCrypto: 'Open this page over https in a modern browser.',
     emptyHint: 'Open the .b3d file of the wardrobe from this phone.', openFile: 'Open .b3d file', files: 'Files', onDevice: 'On this device', openOther: 'Open another file', kept: 'The last 10 files stay on this device and open without internet.', gone: 'That file is no longer on this device. Open it again from the phone.', noKeep: 'Could not keep this file on the device (no free space or private mode).', rmFile: 'Remove from this device', mb: 'MB', reading: 'Reading the file…', open: 'Open', xray: 'X-ray', sizes: 'Sizes', parts: 'Parts', reset: 'Reset', back: 'Back', opacity: 'How see-through',
+    text: 'Text', note: 'Text note', letters: 'Letter height',
     hide: 'Hide', only: 'Only this', showAll: 'Show all', fold: 'Make the sheet smaller or bigger', lockDevice: 'Remove access from this phone', tParts: n => `Boards and parts (${n})`, tFits: n => `Fittings (${n})`, cFront: 'Doors and fronts', cBack: 'Back panels', cFit: 'Fittings', cRoom: 'Room', cOther: 'Profiles and rails',
     size: 'Size', number: 'No.', material: 'Material', code: 'Code', fits: 'Fittings on it', length: 'Length', section: 'Section', fitting: 'Fitting', count: 'In this wardrobe', mm: 'mm', pcs: 'pcs',
     notB3d: 'This is not a Bazis .b3d file.', failed: 'Could not read this file.', skipped: n => `${n} unusual parts could not be drawn.`, loaded: (p, f) => `${p} parts, ${f} fittings`, W: 'W', H: 'H', D: 'D' },
@@ -218,6 +223,7 @@ const T = {
     nameShort: 'Введите имя (не меньше 2 букв).', reqFail: 'Не удалось отправить запрос. Проверьте интернет и попробуйте ещё раз.', reqMany: 'Слишком много запросов из этой сети. Попробуйте через час.',
     sure: 'Нажмите ещё раз, чтобы убрать доступ', enter: 'Войти', lockNote: '', wrong: 'Неверный пароль', wait: s => `Слишком много попыток — подождите ${s} с`, checking: 'Проверка…', noCrypto: 'Откройте страницу по https в современном браузере.',
     emptyHint: 'Откройте файл шкафа .b3d с этого телефона.', openFile: 'Открыть файл .b3d', files: 'Файлы', onDevice: 'На этом устройстве', openOther: 'Открыть другой файл', kept: 'Последние 10 файлов хранятся на этом устройстве и открываются без интернета.', gone: 'Этого файла больше нет на устройстве. Откройте его заново с телефона.', noKeep: 'Не удалось сохранить файл на устройстве (нет места или приватный режим).', rmFile: 'Убрать с устройства', mb: 'МБ', reading: 'Читаю файл…', open: 'Открыть', xray: 'Прозрачно', sizes: 'Размеры', parts: 'Детали', reset: 'Сброс', back: 'Назад', opacity: 'Прозрачность',
+    text: 'Текст', note: 'Надпись', letters: 'Высота букв',
     hide: 'Скрыть', only: 'Только эту', showAll: 'Показать все', fold: 'Свернуть или развернуть карточку', lockDevice: 'Убрать доступ с этого телефона', tParts: n => `Детали (${n})`, tFits: n => `Фурнитура (${n})`, cFront: 'Двери и фасады', cBack: 'Задние стенки', cFit: 'Фурнитура', cRoom: 'Комната', cOther: 'Профили и штанги',
     size: 'Размер', number: '№', material: 'Материал', code: 'Код', fits: 'Фурнитура на детали', length: 'Длина', section: 'Сечение', fitting: 'Фурнитура', count: 'В этом шкафу', mm: 'мм', pcs: 'шт',
     notB3d: 'Это не файл Базис .b3d.', failed: 'Не удалось прочитать этот файл.', skipped: n => `${n} нестандартных деталей не удалось нарисовать.`, loaded: (p, f) => `деталей: ${p}, фурнитуры: ${f}`, W: 'Ш', H: 'В', D: 'Г' }
@@ -271,7 +277,7 @@ applyLang();
 // server holds. A phone asks for access once (a name is typed); the owner allows or blocks it in his admin page. An allowed phone is
 // given the key and keeps it in a form the browser will not hand out again. It may then work without internet for LOCK.days days;
 // whenever it has internet it asks again, and a phone that was blocked loses the key and the kept files.
-const LOCK = {"iv":"2NgP2RPY3KWHwB6e","ct":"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","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
+const LOCK = {"iv":"JiydyMjrgDbYWn2V","ct":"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","api":"https://bergari-access.grebtsovdima12.workers.dev","days":7};                                        // { iv, ct, api, days }
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64e = u => btoa(String.fromCharCode(...u));
 let K = null, dev = null, pollT = null, lockState = null, lockExtra = null, lastCheck = 0;
 const okInfo = () => { try { return JSON.parse(store.get('bergari.viewer.ok') || 'null'); } catch (e) { return null; } };
@@ -704,28 +710,45 @@ function buildModel(body) {
       dims.push({ a: V(a.x, a.y, b.z), b: V(a.x, b.y, b.z), a2: V(a.x - o, a.y, b.z), b2: V(a.x - o, b.y, b.z), text: mm(s.y), auto: 1 });
       dims.push({ a: V(b.x, a.y, a.z), b: V(b.x, a.y, b.z), a2: V(b.x + o, a.y, a.z), b2: V(b.x + o, a.y, b.z), text: mm(s.z), auto: 1 }); }
   }
-  // text notes: the letters' outlines -> filled letters, at the place, size and colour they have in Bazis
-  let noteMesh = null; const noteBox = new THREE.Box3(), notes = [];
-  { const pos = [], col = [], area = q => { let a = 0; for (let i = 0; i < q.length; i++) { const u = q[i], w = q[(i + 1) % q.length]; a += u[0] * w[1] - w[0] * u[1]; } return a / 2; };
+  // text notes: the letters' outlines -> filled letters, at the place, size and colour they have in Bazis.
+  // 12 Dec: one object per MESSAGE (all the letters of one «Надпись» block together): it is tapped, shown and hidden as a whole, never
+  // letter by letter. hit = the rectangle round the message, a little wider than the letters: a tap anywhere on it finds the message,
+  // not only a tap on a thin stroke.
+  const noteBox = new THREE.Box3(), notes = [];
+  { const area = q => { let a = 0; for (let i = 0; i < q.length; i++) { const u = q[i], w = q[(i + 1) % q.length]; a += u[0] * w[1] - w[0] * u[1]; } return a / 2; };
     const inside = (pt, q) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > pt[1]) !== (q[j][1] > pt[1]) && pt[0] < (q[j][0] - q[i][0]) * (pt[1] - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; };
-    for (const n of notesRaw) {
-      let loops = null; try { loops = parseContour(n.bytes); } catch (e) {}
-      if (!loops) continue;
-      loops = loops.map(q => { const r = q.slice(); const a = r[0], z = r[r.length - 1]; if (r.length > 1 && Math.abs(a[0] - z[0]) < 0.05 && Math.abs(a[1] - z[1]) < 0.05) r.pop(); return r; }).filter(q => q.length >= 3 && Math.abs(area(q)) > 1e-6);
-      if (!loops.length) continue;
-      const hex = /^[0-9a-f]{6}$/i.test(String(n.note.color || '')) ? '#' + n.note.color : isFinite(n.color) ? '#' + [n.color & 255, (n.color >> 8) & 255, (n.color >> 16) & 255].map(v => v.toString(16).padStart(2, '0')).join('') : '#141210';
-      const c = new THREE.Color(hex), depth = loops.map(q => loops.filter(o => o !== q && inside(q[0], o)).length), box = new THREE.Box3();
-      loops.forEach((q, i) => { if (depth[i] % 2) return;                                   // an outline inside an outline is a hole (the eye of «o»), inside that a letter again
-        const holes = loops.filter((h, j) => depth[j] === depth[i] + 1 && inside(h[0], q));
-        const V = l => l.map(v => new THREE.Vector2(v[0], v[1])); let outer = V(q), hs = holes.map(V);
-        if (!THREE.ShapeUtils.isClockWise(outer)) outer.reverse(); hs = hs.map(h => (THREE.ShapeUtils.isClockWise(h) ? h.reverse() : h));
-        let tris = []; try { tris = THREE.ShapeUtils.triangulateShape(outer, hs); } catch (e) {}
-        const all = outer.concat(...hs).map(v => P(n.g, v.x, v.y));
-        for (const t of tris) for (const k of t) { const w = all[k]; pos.push(w.x, w.y, w.z); col.push(c.r, c.g, c.b); box.expandByPoint(w); } });
-      if (!box.isEmpty()) { noteBox.union(box); notes.push({ text: String(n.note.text || ''), size: +n.note.size || 0, color: hex, box }); }
-    }
-    if (pos.length) { const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gm.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-      noteMesh = new THREE.Mesh(gm, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); noteMesh.renderOrder = 4; } }
+    const byMsg = new Map(); for (const n of notesRaw) { let l = byMsg.get(n.note); if (!l) byMsg.set(n.note, l = []); l.push(n); }
+    for (const [msg, list] of byMsg) {
+      const pos = [], col = [], quad = [], box = new THREE.Box3(); let hex = '#141210';
+      for (const n of list) {
+        let loops = null; try { loops = parseContour(n.bytes); } catch (e) {}
+        if (!loops) continue;
+        loops = loops.map(q => { const r = q.slice(); const a = r[0], z = r[r.length - 1]; if (r.length > 1 && Math.abs(a[0] - z[0]) < 0.05 && Math.abs(a[1] - z[1]) < 0.05) r.pop(); return r; }).filter(q => q.length >= 3 && Math.abs(area(q)) > 1e-6);
+        if (!loops.length) continue;
+        hex = /^[0-9a-f]{6}$/i.test(String(n.note.color || '')) ? '#' + n.note.color : isFinite(n.color) ? '#' + [n.color & 255, (n.color >> 8) & 255, (n.color >> 16) & 255].map(v => v.toString(16).padStart(2, '0')).join('') : '#141210';
+        const c = new THREE.Color(hex), depth = loops.map(q => loops.filter(o => o !== q && inside(q[0], o)).length);
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, drawn = 0;
+        loops.forEach((q, i) => { for (const v of q) { x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]); }
+          if (depth[i] % 2) return;                                   // an outline inside an outline is a hole (the eye of «o»), inside that a letter again
+          const holes = loops.filter((h, j) => depth[j] === depth[i] + 1 && inside(h[0], q));
+          const V = l => l.map(v => new THREE.Vector2(v[0], v[1])); let outer = V(q), hs = holes.map(V);
+          if (!THREE.ShapeUtils.isClockWise(outer)) outer.reverse(); hs = hs.map(h => (THREE.ShapeUtils.isClockWise(h) ? h.reverse() : h));
+          let tris = []; try { tris = THREE.ShapeUtils.triangulateShape(outer, hs); } catch (e) {}
+          const all = outer.concat(...hs).map(v => P(n.g, v.x, v.y));
+          for (const t of tris) for (const k of t) { const w = all[k]; pos.push(w.x, w.y, w.z); col.push(c.r, c.g, c.b); box.expandByPoint(w); drawn++; } });
+        if (!drawn) continue;
+        const pad = Math.max((y1 - y0) * 0.2, (x1 - x0) * 0.01), A = P(n.g, x0 - pad, y0 - pad), B = P(n.g, x1 + pad, y0 - pad), C = P(n.g, x1 + pad, y1 + pad), D = P(n.g, x0 - pad, y1 + pad);
+        for (const w of [A, B, C, A, C, D]) quad.push(w.x, w.y, w.z);
+      }
+      if (!pos.length) continue;
+      const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gm.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const mesh = new THREE.Mesh(gm, mat); mesh.renderOrder = 4;
+      const gq = new THREE.BufferGeometry(); gq.setAttribute('position', new THREE.Float32BufferAttribute(quad, 3));
+      const hit = new THREE.Mesh(gq, new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+      const i = notes.length; mesh.userData.note = i; hit.userData.note = i;
+      noteBox.union(box); notes.push({ i, text: String(msg.text || ''), size: +msg.size || 0, color: hex, box, mesh, hit, mat, tris: pos.length / 9, hidden: false });
+    } }
   let dimLines = null;
   if (dims.length) { const v = [], L = (p, q) => v.push(p.x, p.y, p.z, q.x, q.y, q.z);
     for (const d of dims) { const u = d.b2.clone().sub(d.a2), len = u.length(); if (len < 1e-6) continue; u.normalize(); const w = d.a2.clone().sub(d.a); const ext = w.length() > 1e-6 ? w.clone().normalize() : new THREE.Vector3(0, 1, 0), ah = Math.min(0.045, Math.max(0.012, len * 0.05));
@@ -733,10 +756,10 @@ function buildModel(body) {
       for (const [pt, sg] of [[d.a2, 1], [d.b2, -1]]) for (const side of [1, -1]) L(pt, pt.clone().addScaledVector(u, sg * ah).addScaledVector(ext, side * ah * 0.3));
       d.mid = d.a2.clone().add(d.b2).multiplyScalar(0.5); }
     const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); dimLines = new THREE.LineSegments(gm, new THREE.LineBasicMaterial({ color: '#141210', depthTest: false, transparent: true })); dimLines.renderOrder = 5; }
-  return { g0, parts, fits, pinMesh, smallMesh, bodies, singles, skipped, dims: dims.filter(d => d.mid), dimLines, noteMesh, noteBox, notes };
+  return { g0, parts, fits, pinMesh, smallMesh, bodies, singles, skipped, dims: dims.filter(d => d.mid), dimLines, noteBox, notes };
 
 }
-let pinMat, shapeMat, edgeMat, litMat;
+let pinMat, shapeMat, edgeMat, litMat, noteSelMat;
 // colour of a fitting or of one piece of it, from its name / material name
 function hwColor(name) {
   const s = String(name).toLowerCase();
@@ -818,10 +841,11 @@ async function show(u8, name) {
     let body; try { body = await readB3D(u8); } catch (e) { throw new Error(e.message === 'magic' ? 'notB3d' : 'failed'); }
     const built = buildModel(body);
     if (!built.parts.length && !built.fits.length) throw new Error('failed');
-    if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose && o.material !== shapeMat && o.material !== pinMat && o.material !== edgeMat && o.material !== litMat) o.material.dispose(); }); }
-    root = new THREE.Group(); root.add(built.g0); for (const im of [built.pinMesh, built.smallMesh, built.dimLines, built.noteMesh, ...built.bodies]) if (im) root.add(im); scene.add(root);
+    if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose && o.material !== shapeMat && o.material !== pinMat && o.material !== edgeMat && o.material !== litMat && o.material !== noteSelMat) o.material.dispose(); }); }
+    root = new THREE.Group(); root.add(built.g0); for (const im of [built.pinMesh, built.smallMesh, built.dimLines, ...built.bodies]) if (im) root.add(im); for (const n of built.notes) { root.add(n.mesh); root.add(n.hit); } scene.add(root);
     built.parts.forEach((p, i) => { p.i = i; p.mesh.userData.part = i; p.hidden = p.off; }); for (const f of built.fits) f.hidden = f.off;
-    model = built; model.name = name; state.sel = null; state.cats.room = false; state.offKinds.clear(); state.only = null; history.length = 0; syncUndo();
+    model = built; model.name = name; state.sel = null; state.cats.room = false; state.cats.note = true; state.offKinds.clear(); state.only = null; history.length = 0; syncUndo();
+    $('#bText').hidden = !built.notes.length; $('#bar').classList.toggle('n7', built.notes.length > 0);      // the Text button is there only when the file has text
     $('#fname').textContent = name; for (const id of ['#bXray', '#bSize', '#bParts', '#bHome']) $(id).disabled = false;
     applyVis(); home(); closeSheets(); refreshUI();
     toast(t('loaded', built.parts.length, built.fits.length) + (built.skipped ? ' · ' + t('skipped', built.skipped) : ''), 3200);
@@ -832,6 +856,8 @@ const shownSelf = p => !p.hidden && state.cats[p.cat] !== false;
 const shown = p => shownSelf(p) && !(p.hosts && p.hosts.every(i => !shownSelf(model.parts[i])));
 // a fitting is shown unless: fittings are switched off, it or its kind was hidden, or every board it sits in is hidden (a handle goes with its door)
 const fitShown = f => state.cats.fit && !f.hidden && !state.offKinds.has(f.kind) && (state.only == null ? !(f.parts.size && [...f.parts].every(i => !shown(model.parts[i]))) : f.parts.has(state.only));
+// a text message is shown unless all text is switched off (the Text button) or this message was hidden
+const noteShown = n => state.cats.note !== false && !n.hidden;
 const ZERO = () => new THREE.Matrix4().makeScale(0, 0, 0);
 function applyVis() {
   if (!model) return;
@@ -863,10 +889,14 @@ function applyVis() {
       grp.add(o); }
     if (grp.children.length) { root.add(grp); model.lit = grp; } }
   if (model.dimLines) model.dimLines.visible = state.sizes;
+  // text messages: each one whole; the tapped one is drawn in gold
+  if (model.notes.length && !noteSelMat) noteSelMat = new THREE.MeshBasicMaterial({ color: '#ffb300', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  for (const n of model.notes) { const on = noteShown(n); n.mesh.visible = on; n.mesh.material = state.sel && state.sel.note === n.i ? noteSelMat : n.mat; }
+  $('#bText').classList.toggle('on', model.notes.some(noteShown));
   $('#bXray').classList.toggle('on', state.xray); $('#bSize').classList.toggle('on', state.sizes); $('#op').hidden = !state.xray;
   buildLabels(); need = true;
 }
-function bounds() { const b = new THREE.Box3(); for (const p of model.parts) if (shown(p)) b.union(p.box); if (!b.isEmpty() && model.noteBox && !model.noteBox.isEmpty()) b.union(model.noteBox); if (b.isEmpty()) for (const p of model.parts) if (p.cat !== 'room') b.union(p.box); if (b.isEmpty()) for (const p of model.parts) b.union(p.box); if (b.isEmpty()) for (const im of [model.pinMesh, ...model.bodies]) if (im) b.expandByObject(im); return b; }
+function bounds() { const b = new THREE.Box3(); for (const p of model.parts) if (shown(p)) b.union(p.box); if (!b.isEmpty()) for (const n of model.notes) if (noteShown(n)) b.union(n.box); if (b.isEmpty()) for (const p of model.parts) if (p.cat !== 'room') b.union(p.box); if (b.isEmpty()) for (const p of model.parts) b.union(p.box); if (b.isEmpty()) for (const im of [model.pinMesh, ...model.bodies]) if (im) b.expandByObject(im); return b; }
 function home() {
   const b = bounds(), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), r = Math.max(0.2, s.length() / 2);
   const fov = camera.fov * Math.PI / 180, dist = r / Math.sin(Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * camera.aspect)) / 2) * 1.02;
@@ -908,6 +938,11 @@ function pick(e) {
   const hits = ray.intersectObjects(targets, false).filter(h => !h.object.isLineSegments && (h.object.userData.part != null || fitShown(model.fits[fitOf(h)])));
   // see-through: a fitting inside a board wins over the board in front of it
   let hit = hits[0]; if (state.xray && hit && hit.object.userData.part != null) { const f = hits.find(h => h.object.userData.part == null); if (f) hit = f; }
+  // a text message under the finger wins over the board it is written on (it lies on that board), not over a board in front of it
+  const nh = ray.intersectObjects(model.notes.filter(noteShown).map(n => n.hit), false)[0];
+  if (nh && (!hit || nh.distance <= hit.distance + Math.max(0.004, hit.distance * 0.004))) { const ni = nh.object.userData.note;
+    if (state.sel && state.sel.note === ni) { state.sel = null; $('#info').hidden = true; applyVis(); return; }
+    state.sel = { note: ni }; applyVis(); openInfo(); return; }
   if (!hit) { state.sel = null; closeSheets(); applyVis(); return; }
   // a second tap on what is already selected takes the selection off (same as the cross)
   const again = state.sel && (hit.object.userData.part != null ? state.sel.part === hit.object.userData.part : state.sel.fit === fitOf(hit));
@@ -919,8 +954,8 @@ function pick(e) {
 // ---------------------------------------------------------------- step back: every hide / show can be taken back, one step at a time
 const history = [];
 const syncUndo = () => { $('#bUndo').disabled = !history.length; };
-function snap() { if (!model) return; history.push({ ph: model.parts.map(p => p.hidden), fh: model.fits.filter(f => f.hidden).map(f => f.i), off: [...state.offKinds], cats: Object.assign({}, state.cats), only: state.only }); if (history.length > 80) history.shift(); syncUndo(); }
-function undo() { const h = history.pop(); if (!h || !model) return; model.parts.forEach((p, i) => { p.hidden = h.ph[i]; }); const fh = new Set(h.fh); for (const f of model.fits) f.hidden = fh.has(f.i);
+function snap() { if (!model) return; history.push({ ph: model.parts.map(p => p.hidden), nh: model.notes.map(n => n.hidden), fh: model.fits.filter(f => f.hidden).map(f => f.i), off: [...state.offKinds], cats: Object.assign({}, state.cats), only: state.only }); if (history.length > 80) history.shift(); syncUndo(); }
+function undo() { const h = history.pop(); if (!h || !model) return; model.parts.forEach((p, i) => { p.hidden = h.ph[i]; }); model.notes.forEach((n, i) => { n.hidden = !!(h.nh && h.nh[i]); }); const fh = new Set(h.fh); for (const f of model.fits) f.hidden = fh.has(f.i);
   state.offKinds = new Set(h.off); Object.assign(state.cats, h.cats); state.only = h.only; state.sel = null; $('#info').hidden = true; applyVis(); refreshUI(); syncUndo(); }
 // ---------------------------------------------------------------- sheets
 function toast(text, ms) { const el = $('#toast'); el.hidden = !text; el.textContent = text || ''; clearTimeout(toast.t); if (text && ms) toast.t = setTimeout(() => { el.hidden = true; }, ms); }
@@ -928,7 +963,11 @@ function closeSheets() { $('#info').hidden = true; $('#partsSheet').hidden = tru
 function openInfo() {
   if (!model || !state.sel) return; $('#partsSheet').hidden = true;
   const kv = []; let title, mini;
-  if (state.sel.part != null) {
+  if (state.sel.note != null) {                                // a text message: its whole text; Hide takes the whole message away
+    const n = model.notes[state.sel.note]; title = n.text || t('note'); mini = esc(t('note')) + (n.size ? ` · <b>${esc(String(n.size))}</b> ${t('mm')}` : '');
+    kv.push([t('note'), esc(n.text || '—')]); if (n.size) kv.push([t('letters'), `${esc(String(n.size))} ${t('mm')}`]);
+    $('#iHide').hidden = false; $('#iOnly').hidden = true;
+  } else if (state.sel.part != null) {
     const p = model.parts[state.sel.part]; title = p.name; mini = `<b>${esc(sizeText(p))}</b> ${t('mm')}` + (p.no ? ` · № ${esc(p.no)}` : '');
     kv.push([t(p.kind === 'profile' || p.kind === 'bent' ? 'length' : 'size'), `<span class="big">${esc(sizeText(p))}</span> ${t('mm')}`]);
     if (p.no) kv.push([t('number'), esc(p.no)]);
@@ -954,10 +993,10 @@ for (const el of [$('#iGrab'), $('#iName')]) { let y0 = null, moved = false;
   el.addEventListener('pointermove', e => { if (y0 == null) return; const dy = e.clientY - y0; if (Math.abs(dy) > 16) { moved = true; setMini(dy > 0); y0 = e.clientY; } });
   const end = e => { if (y0 != null && !moved && e.type === 'pointerup' && el.id === 'iGrab') setMini(!state.mini); y0 = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); }
-function showAll() { if (!model) return; snap(); for (const p of model.parts) p.hidden = false; for (const f of model.fits) f.hidden = false; state.offKinds.clear(); state.only = null; for (const k of ['front', 'back', 'fit', 'other']) state.cats[k] = true; applyVis(); refreshUI(); }
+function showAll() { if (!model) return; snap(); for (const p of model.parts) p.hidden = false; for (const f of model.fits) f.hidden = false; for (const n of model.notes) n.hidden = false; state.offKinds.clear(); state.only = null; for (const k of ['front', 'back', 'fit', 'other', 'note']) state.cats[k] = true; applyVis(); refreshUI(); }
 // Reset: everything back as it was when the file was opened
-function resetAll() { if (!model) return; snap(); for (const p of model.parts) p.hidden = p.off; for (const f of model.fits) f.hidden = f.off; state.offKinds.clear(); state.only = null;
-  Object.assign(state.cats, { front: true, back: true, fit: true, room: false, other: true }); state.xray = false; state.sizes = false; state.sel = null; closeSheets(); applyVis(); refreshUI(); home(); }
+function resetAll() { if (!model) return; snap(); for (const p of model.parts) p.hidden = p.off; for (const f of model.fits) f.hidden = f.off; for (const n of model.notes) n.hidden = false; state.offKinds.clear(); state.only = null;
+  Object.assign(state.cats, { front: true, back: true, fit: true, room: false, other: true, note: true }); state.xray = false; state.sizes = false; state.sel = null; closeSheets(); applyVis(); refreshUI(); home(); }
 function groups() {
   const map = new Map();
   for (const p of model.parts) { const key = p.name + '|' + sizeText(p) + '|' + p.cat; let g = map.get(key); if (!g) map.set(key, g = { name: p.name, size: sizeText(p), cat: p.cat, color: p.color, items: [] }); g.items.push(p); }
@@ -988,11 +1027,14 @@ $('#tParts').onclick = () => { state.tab = 'parts'; refreshUI(); }; $('#tFits').
 $('#bXray').onclick = () => { state.xray = !state.xray; applyVis(); };
 $('#opRange').oninput = e => { state.opacity = +e.target.value / 100; applyVis(); };
 $('#bSize').onclick = () => { state.sizes = !state.sizes; applyVis(); };
+$('#bText').onclick = () => { if (!model || !model.notes.length) return; snap();
+  if (model.notes.every(noteShown)) state.cats.note = false; else { state.cats.note = true; for (const n of model.notes) n.hidden = false; }
+  if (state.sel && state.sel.note != null) { state.sel = null; $('#info').hidden = true; } applyVis(); };
 $('#bParts').onclick = () => { const s = $('#partsSheet'); $('#info').hidden = true; $('#filesSheet').hidden = true; s.hidden = !s.hidden; if (!s.hidden) refreshUI(); };
 $('#bHome').onclick = resetAll; $('#bUndo').onclick = undo;
 $('#infoX').onclick = () => { $('#info').hidden = true; state.sel = null; applyVis(); }; $('#partsX').onclick = () => { $('#partsSheet').hidden = true; };
-$('#iHide').onclick = () => { if (!state.sel) return; snap(); if (state.sel.part != null) model.parts[state.sel.part].hidden = true; else model.fits[state.sel.fit].hidden = true; state.sel = null; $('#info').hidden = true; applyVis(); };
-$('#iOnly').onclick = () => { if (state.sel && state.sel.part != null) { snap(); const keep = state.sel.part; for (const p of model.parts) p.hidden = p.i !== keep; state.only = keep; applyVis(); home(); } };
+$('#iHide').onclick = () => { if (!state.sel) return; snap(); if (state.sel.note != null) model.notes[state.sel.note].hidden = true; else if (state.sel.part != null) model.parts[state.sel.part].hidden = true; else model.fits[state.sel.fit].hidden = true; state.sel = null; $('#info').hidden = true; applyVis(); };
+$('#iOnly').onclick = () => { if (state.sel && state.sel.part != null) { snap(); const keep = state.sel.part; for (const p of model.parts) p.hidden = p.i !== keep; for (const n of model.notes) n.hidden = true; state.only = keep; applyVis(); home(); } };
 $('#iAll').onclick = showAll; $('#pAll').onclick = showAll; $('#pLock').onclick = lockDevice;
 
 // ---------------------------------------------------------------- opening files (the file stays on this device)
